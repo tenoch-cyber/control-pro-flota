@@ -25,6 +25,12 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Datos para transferencias: los ven todos, solo el admin los cambia
+    match /ajustes/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     match /repartidores/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.email == myEmail());
       allow write: if isAdmin();
