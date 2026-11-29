@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1116">
+<title>Control Pro Flota · Grupo Farav</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0E1116;--card:#171B22;--card2:#12161C;--line:#262C36;--tx:#E6E8EB;--mut:#9AA3AE;--dim:#7C8591;--ac:#2DD4BF;--ac2:#5EEAD4;--acbg:#12302B;--yel:#FDE68A;--org:#FDBA74;--red:#FCA5A5;--redbg:#2A1616;--wa:#25D366}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--ac2)}
+#app{max-width:520px;margin:0 auto;padding-bottom:96px;min-height:100vh}
+.top{display:flex;align-items:center;gap:12px;padding:18px 20px 12px}
+.top .t{flex:1;min-width:0}
+.sm{font-size:12px;color:var(--mut)}
+.xs{font-size:11px;color:var(--dim)}
+h1{font-size:20px;margin:0;font-weight:700}
+h2{font-size:13px;color:var(--mut);font-weight:600;margin:18px 20px 8px}
+.card{margin:0 20px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.big{font-size:32px;font-weight:700;margin-top:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mini{background:var(--bg);border-radius:12px;padding:9px 10px}
+.mini b{display:block;font-size:17px}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--tx);cursor:pointer}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#0E1116;font-weight:700}
+.btn.o{background:transparent;border-color:var(--ac);color:var(--ac2)}
+.btn.r{background:var(--redbg);border-color:#5B2525;color:#FECACA}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#0B2914;font-weight:700}
+.btn.w{width:100%}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.icon-btn{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;flex:none;color:var(--tx);text-decoration:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 20px}
+.chip{min-height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:transparent;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#0E1116;font-weight:600}
+.list{display:flex;flex-direction:column;gap:8px;padding:0 20px}
+.item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card);border:1px solid transparent;text-align:left;width:100%;cursor:pointer}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.r{text-align:right}
+.st-ok{color:var(--ac2)} .st-pend{color:var(--yel)} .st-atr{color:var(--org)} .st-lim{color:var(--red)}
+.bg-ok{background:#12302B;color:var(--ac2)} .bg-pend{background:#2A2A14;color:var(--yel)} .bg-atr{background:#3B2A1A;color:var(--org)} .bg-lim{background:var(--redbg);color:var(--red)} .bg-off{background:#1E2229;color:var(--dim)}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.alert{margin:12px 20px 0;padding:12px 14px;border-radius:14px;background:var(--redbg);border:1px solid #5B2525;color:#FECACA;font-size:13px}
+.note{margin:12px 20px 0;padding:12px 14px;border-radius:14px;background:#2A2A14;border:1px solid #4A4520;color:var(--yel);font-size:13px}
+label{display:block;font-size:12px;color:var(--mut)}
+.in{width:100%;min-height:46px;margin-top:6px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;color:var(--tx)}
+textarea.in{padding:10px 14px;min-height:76px;resize:vertical}
+.form{display:flex;flex-direction:column;gap:12px;padding:0 20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;color:var(--mut);font-weight:500;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid #1F242C}
+th.n,td.n{text-align:right}
+.tbl{margin:0 20px;border-radius:14px;background:var(--card);overflow-x:auto}
+.ped{padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.ped.cur{border-color:var(--ac)}
+.ped .h{display:flex;justify-content:space-between;gap:8px}
+.ped .h b{font-size:15px}
+.strike{text-decoration:line-through;color:var(--dim)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:var(--card2);border-top:1px solid var(--line);z-index:5}
+.nav button{min-width:64px;min-height:48px;background:none;border:none;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.nav button.on{color:var(--ac);font-weight:600}
+.nav .badge{position:absolute;margin-left:22px;margin-top:-4px;background:var(--org);color:#0E1116;font-size:10px;font-weight:700;border-radius:8px;padding:1px 5px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;max-height:90vh;overflow:auto;background:var(--card2);border-radius:20px 20px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet h3{margin:0 0 12px;font-size:17px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#E6E8EB;color:#0E1116;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:30;max-width:90%;text-align:center}
+.offline{background:#3B2A1A;color:var(--org);font-size:12px;text-align:center;padding:6px}
+.firma{position:fixed;left:10px;bottom:calc(74px + env(safe-area-inset-bottom));font-size:10px;color:var(--dim);z-index:4;pointer-events:none}
+.login{padding:0 24px;max-width:420px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh}
+.logo{width:64px;height:64px;border-radius:18px;background:var(--acbg);border:1px solid var(--ac);display:flex;align-items:center;justify-content:center}
+.gbtn{background:#fff;color:#1F1F1F;border-color:#fff}
+.sep{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:12px}
+.sep:before,.sep:after{content:"";flex:1;height:1px;background:var(--line)}
+.rad{display:none}
+.rad+span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer;color:var(--tx)}
+.rad:checked+span{border-color:var(--ac);background:var(--acbg);color:var(--ac2);font-weight:600}
+.repopt{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:left;width:100%;cursor:pointer}
+.repopt.on{border-color:var(--ac);background:var(--acbg)}
+.repopt:disabled{background:#13161B;color:var(--dim);cursor:not-allowed}
+.dot{width:10px;height:10px;border-radius:5px;flex:none}
+.empty{padding:24px 20px;text-align:center;color:var(--dim);font-size:13px}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;gap:14px;padding:24px;text-align:center}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="net"></div>
+<div id="app"><div class="center"><div class="spin"></div><div class="sm">Cargando…</div></div></div>
+<div class="firma">Hecho por Grupo Farav</div>
+<div id="layer"></div>
+
+<script>
+// Solo si NO publicas en Firebase Hosting: pega aquí tu configuración web de Firebase.
+// En Firebase Hosting no hace falta: la app la toma sola de /__/firebase/init.json
+window.FIREBASE_CONFIG = null;
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, reload
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, getDocs,
+  addDoc, updateDoc, query, where, limit, onSnapshot, serverTimestamp, runTransaction, getAggregateFromServer, sum, count
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* ================= Configuración ================= */
+const CUOTA = 5;                 // pesos por pedido asignado (cancelados = $0)
+const LIMITE_DEF = 500;          // límite de adeudo por defecto
+const MOTIVOS = ['Cliente canceló', 'No contestó', 'Negocio cerrado', 'Dirección incorrecta', 'Otro'];
+const TIPOS = ['Comida', 'Mandado', 'Farmacia', 'Paquete', 'Otro'];
+
+async function cargarConfig() {
+  try {
+    const r = await fetch('/__/firebase/init.json', { cache: 'no-store' });
+    if (r.ok) { const c = await r.json(); localStorage.setItem('cpf_cfg', JSON.stringify(c)); return c; }
+  } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem('cpf_cfg') || 'null'); if (c) return c; } catch (e) {}
+  return window.FIREBASE_CONFIG;
+}
+
+/* ================= Utilidades ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-MX');
+const hoy = () => new Date().toLocaleDateString('en-CA');
+const addDays = (f, n) => { const d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
+const diaCorto = f => new Date(f + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric' });
+const fechaLarga = () => new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'short' });
+const hora = ts => { const d = ts?.toDate ? ts.toDate() : new Date(); return d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }); };
+const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+const telWa = t => { let d = String(t || '').replace(/\D/g, ''); if (d.length === 10) d = '52' + d; return d; };
+const waLink = (tel, msg) => `https://wa.me/${telWa(tel)}?text=${encodeURIComponent(msg)}`;
+const lower = s => String(s || '').trim().toLowerCase();
+const num = v => { const n = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isNaN(n) ? 0 : n; };
+const diasDesde = ts => { if (!ts?.toDate) return null; return Math.floor((Date.now() - ts.toDate().getTime()) / 86400000); };
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+function sheet(html) { $('#layer').innerHTML = `<div class="sheet-bg" data-act="cerrarFondo"><div class="sheet">${html}</div></div>`; }
+function cerrar() { $('#layer').innerHTML = ''; }
+function errMsg(e) {
+  const c = e?.code || '';
+  const m = {
+    'auth/invalid-credential': 'Correo o contraseña incorrectos', 'auth/wrong-password': 'Contraseña incorrecta',
+    'auth/user-not-found': 'No existe una cuenta con ese correo', 'auth/email-already-in-use': 'Ese correo ya tiene contraseña. Usa "Entrar" o "Olvidé mi contraseña"',
+    'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres', 'auth/invalid-email': 'Correo no válido',
+    'auth/too-many-requests': 'Demasiados intentos, espera unos minutos', 'auth/network-request-failed': 'Sin internet',
+    'permission-denied': 'No tienes permiso para esto', 'unavailable': 'Sin conexión, se intentará de nuevo', 'failed-precondition': 'Necesitas internet para esta acción'
+  };
+  return m[c] || (e?.message || 'Error');
+}
+const I = {
+  home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12l9-8 9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  users: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>',
+  chart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  out: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+  send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>',
+  moto: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-7H8M15 10h3l2 4"/></svg>',
+  g: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.6a4.8 4.8 0 0 1-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.5z"/><path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.2 13.6a6 6 0 0 1 0-3.8V7.1H2.7a10 10 0 0 0 0 9.2z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.9.5 4 1.5l3-3A10 10 0 0 0 2.7 7.1l3.5 2.7C7 7.6 9.3 5.9 12 5.9z"/></svg>'
+};
+
+/* ================= Estado ================= */
+const S = {
+  user: null, role: null, me: null, view: 'panel', repSel: null, filtro: 'todos', editId: null,
+  reps: [], pedidosHoy: [], pagosPend: [], deudas: {}, repDet: null,
+  mis: { asignados: [], hoy: [], pagosPend: [], deuda: null },
+  reporte: null, nuevo: { tipo: 'Comida', repId: null }, unsub: []
+};
+let app, auth, db;
+
+/* ================= Arranque ================= */
+(async function init() {
+  const cfg = await cargarConfig();
+  if (!cfg) { $('#app').innerHTML = `<div class="center"><h1>Falta configurar Firebase</h1><div class="sm">Publica la app en Firebase Hosting o pega tu configuración en index.html (FIREBASE_CONFIG).</div></div>`; return; }
+  if (/\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) cfg.authDomain = location.hostname;
+  app = initializeApp(cfg);
+  auth = getAuth(app); auth.languageCode = 'es';
+  try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+  catch (e) { db = initializeFirestore(app, {}); }
+  getRedirectResult(auth).catch(e => toast(errMsg(e)));
+  onAuthStateChanged(auth, onUser);
+  red(); addEventListener('online', red); addEventListener('offline', red);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+function red() { $('#net').innerHTML = navigator.onLine ? '' : '<div class="offline">Sin internet · los cambios se guardan y se envían al volver la señal</div>'; }
+
+function limpiar() { S.unsub.forEach(u => { try { u(); } catch (e) {} }); S.unsub = []; }
+
+async function onUser(u) {
+  limpiar(); cerrar();
+  S.user = u; S.role = null; S.me = null;
+  if (!u) return renderLogin();
+  $('#app').innerHTML = `<div class="center"><div class="spin"></div><div class="sm">Revisando acceso…</div></div>`;
+  const email = lower(u.email);
+  if (!u.emailVerified) return renderVerificar();
+  try {
+    const adm = await getDoc(doc(db, 'admins', email));
+    if (adm.exists()) { S.role = 'admin'; S.view = 'panel'; return iniciarAdmin(); }
+  } catch (e) { /* sin permiso = no es admin */ }
+  try {
+    const qs = await getDocs(query(collection(db, 'repartidores'), where('email', '==', email), limit(1)));
+    if (!qs.empty) {
+      const d = qs.docs[0]; S.me = { id: d.id, ...d.data() };
+      if (S.me.activo === false) return renderSinAcceso('Tu cuenta de repartidor está desactivada. Habla con el administrador.');
+      S.role = 'rep'; return iniciarRep();
+    }
+  } catch (e) { return renderSinAcceso('No se pudo revisar tu acceso: ' + errMsg(e)); }
+  renderSinAcceso();
+}
+
+/* ================= Login ================= */
+function renderLogin(msg) {
+  $('#app').innerHTML = `
+  <div class="login">
+    <div style="padding-top:72px;display:flex;flex-direction:column;align-items:center;gap:12px">
+      <div class="logo">${I.moto}</div>
+      <h1 style="font-size:24px">Control Pro Flota</h1>
+      <div class="sm" style="text-align:center">Call center y repartidores en una sola app</div>
+    </div>
+    <div style="margin-top:36px;display:flex;flex-direction:column;gap:14px">
+      <button class="btn w gbtn" data-act="google">${I.g} Entrar con Google</button>
+      <div class="sep">o con correo</div>
+      <form id="fLogin" data-form="login" style="display:flex;flex-direction:column;gap:12px">
+        <div><label for="lm">Correo</label><input class="in" id="lm" name="email" type="email" autocomplete="email" required placeholder="tucorreo@ejemplo.com"></div>
+        <div><label for="lp">Contraseña</label><input class="in" id="lp" name="pass" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••"></div>
+        <div style="text-align:right;margin-top:-4px"><button type="button" class="chip" style="border:none" data-act="olvide">Olvidé mi contraseña</button></div>
+        <button class="btn p w" type="submit">Entrar</button>
+      </form>
+      <div class="sm" style="text-align:center">¿Primera vez con correo? <button class="chip" style="border:none;color:var(--ac2);font-weight:600" data-act="crearPass">Crear mi contraseña</button></div>
+      ${msg ? `<div class="note" style="margin:0">${esc(msg)}</div>` : ''}
+    </div>
+    <div style="margin-top:auto;padding:24px 0 60px"><div class="sm" style="padding:12px;border-radius:12px;background:var(--card);text-align:center">Solo entran correos dados de alta por el administrador</div></div>
+  </div>`;
+}
+async function loginGoogle() {
+  const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+  try { await signInWithPopup(auth, p); }
+  catch (e) {
+    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)) return signInWithRedirect(auth, p);
+    if (e.code !== 'auth/popup-closed-by-user') toast(errMsg(e));
+  }
+}
+function datosLogin() { const f = $('#fLogin'); return { email: lower(f.email.value), pass: f.pass.value }; }
+async function loginCorreo() {
+  const { email, pass } = datosLogin();
+  try { await signInWithEmailAndPassword(auth, email, pass); } catch (e) { toast(errMsg(e)); }
+}
+async function crearPass() {
+  const { email, pass } = datosLogin();
+  if (!email || pass.length < 6) return toast('Escribe tu correo y una contraseña de al menos 6 caracteres');
+  try {
+    const c = await createUserWithEmailAndPassword(auth, email, pass);
+    await sendEmailVerification(c.user);
+    toast('Te mandamos un correo para confirmar');
+  } catch (e) { toast(errMsg(e)); }
+}
+async function olvide() {
+  const email = lower($('#fLogin').email.value);
+  if (!email) return toast('Escribe tu correo arriba');
+  try { await sendPasswordResetEmail(auth, email); toast('Te mandamos un correo para cambiar tu contraseña'); } catch (e) { toast(errMsg(e)); }
+}
+function renderVerificar() {
+  $('#app').innerHTML = `<div class="center"><div class="logo">${I.moto}</div><h1>Confirma tu correo</h1>
+  <div class="sm">Te mandamos un correo a <b>${esc(S.user.email)}</b>. Abre el enlace y luego toca "Ya lo confirmé". Revisa también la carpeta de spam.</div>
+  <button class="btn p w" data-act="yaVerifique">Ya lo confirmé</button>
+  <button class="btn w" data-act="reenviar">Reenviar correo</button>
+  <button class="btn w" data-act="salir">Salir</button></div>`;
+}
+function renderSinAcceso(msg) {
+  $('#app').innerHTML = `<div class="center"><div class="logo">${I.moto}</div><h1>Sin acceso</h1>
+  <div class="sm">${esc(msg || `El correo ${S.user.email} no está dado de alta. Pide acceso al administrador.`)}</div>
+  <button class="btn w" data-act="salir">Salir y usar otro correo</button></div>`;
+}
+
+/* ================= Deudas ================= */
+async function deudaDe(campo, valor) {
+  const [a, b] = await Promise.all([
+    getAggregateFromServer(query(collection(db, 'pedidos'), where(campo, '==', valor)), { cargo: sum('cobro') }),
+    getAggregateFromServer(query(collection(db, 'pagos'), where(campo, '==', valor), where('estado', '==', 'confirmado')), { pagado: sum('monto') })
+  ]);
+  const cargo = a.data().cargo || 0, pagado = b.data().pagado || 0;
+  return { cargo, pagado, deuda: cargo - pagado, pedidos: Math.round(cargo / CUOTA) };
+}
+const pendDeuda = new Set(); let tDeuda = null;
+function pedirDeuda(ids) { ids.forEach(i => i && pendDeuda.add(i)); clearTimeout(tDeuda); tDeuda = setTimeout(correrDeudas, 800); }
+async function correrDeudas() {
+  if (!navigator.onLine) return;
+  const ids = [...pendDeuda]; pendDeuda.clear();
+  await Promise.all(ids.map(async id => { try { S.deudas[id] = await deudaDe('repId', id); } catch (e) { pendDeuda.add(id); } }));
+  render();
+}
+addEventListener('online', () => { if (S.role === 'admin') pedirDeuda(S.reps.map(r => r.id)); if (S.role === 'rep') cargarMiDeuda(); });
+
+function estadoRep(r) {
+  if (r.activo === false) return { k: 'off', t: 'Inactivo' };
+  const d = S.deudas[r.id]; if (!d) return { k: 'off', t: '…' };
+  if (d.deuda <= 0) return { k: 'ok', t: 'Al corriente' };
+  if (d.deuda > (r.limite ?? LIMITE_DEF)) return { k: 'lim', t: 'Pasó límite' };
+  const dias = diasDesde(r.ultimoPago || r.creado);
+  if (dias !== null && dias > (r.frecuencia || 1)) return { k: 'atr', t: 'Atrasado' };
+  return { k: 'pend', t: 'Pendiente' };
+}
+const bloqueado = r => r.activo === false || (r.bloqueoAuto !== false && (S.deudas[r.id]?.deuda || 0) > (r.limite ?? LIMITE_DEF));
+const textoPago = r => { const d = diasDesde(r.ultimoPago); return d === null ? 'sin pagos' : d === 0 ? 'pagó hoy' : d === 1 ? 'pagó ayer' : `último pago hace ${d} días`; };
+
+/* ================= Administrador ================= */
+function iniciarAdmin() {
+  S.unsub.push(onSnapshot(collection(db, 'repartidores'), qs => {
+    const nuevos = qs.docChanges().filter(c => c.type === 'added').map(c => c.doc.id);
+    S.reps = qs.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.numero).localeCompare(String(b.numero), 'es', { numeric: true }));
+    pedirDeuda(nuevos); render();
+  }, e => toast(errMsg(e))));
+  S.unsub.push(onSnapshot(query(collection(db, 'pedidos'), where('fecha', '==', hoy())), qs => {
+    S.pedidosHoy = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+    pedirDeuda(qs.docChanges().map(c => c.doc.data().repId));
+    if (S.repSel) cargarRepDet(S.repSel, true);
+    render();
+  }, e => toast(errMsg(e))));
+  S.unsub.push(onSnapshot(query(collection(db, 'pagos'), where('estado', '==', 'pendiente')), qs => {
+    S.pagosPend = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, e => toast(errMsg(e))));
+  render();
+}
+
+function navAdmin() {
+  const b = (v, ic, t, badge) => `<button class="${S.view === v || (v === 'reps' && ['rep', 'alta'].includes(S.view)) ? 'on' : ''}" data-act="tab" data-v="${v}">${ic}${badge ? `<span class="badge">${badge}</span>` : ''}${t}</button>`;
+  return `<nav class="nav">${b('panel', I.home, 'Panel', S.pagosPend.length)}${b('nuevo', I.plus, 'Nuevo pedido')}${b('reps', I.users, 'Repartidores')}${b('reportes', I.chart, 'Reportes')}</nav>`;
+}
+function topAdmin(titulo, sub, back) {
+  return `<div class="top">${back ? `<button class="icon-btn" aria-label="Volver" data-act="tab" data-v="${back}">${I.back}</button>` : ''}
+  <div class="t">${sub ? `<div class="sm">${esc(sub)}</div>` : ''}<h1>${esc(titulo)}</h1></div>
+  ${back ? '' : `<button class="icon-btn" aria-label="Salir" data-act="salir">${I.out}</button>`}</div>`;
+}
+
+function viewPanel() {
+  const act = S.reps.filter(r => r.activo !== false);
+  const tot = act.reduce((a, r) => a + Math.max(0, S.deudas[r.id]?.deuda || 0), 0);
+  const atr = act.filter(r => ['atr', 'lim'].includes(estadoRep(r).k)).reduce((a, r) => a + (S.deudas[r.id]?.deuda || 0), 0);
+  const vivos = S.pedidosHoy.filter(p => p.estado !== 'cancelado');
+  const activosHoy = new Set(S.pedidosHoy.map(p => p.repId)).size;
+  const cuotaHoy = vivos.reduce((a, p) => a + (p.cobro || 0), 0);
+  let lista = act.map(r => ({ r, e: estadoRep(r), d: S.deudas[r.id]?.deuda || 0, n: S.pedidosHoy.filter(p => p.repId === r.id && p.estado !== 'cancelado').length }));
+  if (S.filtro === 'atr') lista = lista.filter(x => ['atr', 'lim'].includes(x.e.k));
+  if (S.filtro === 'ok') lista = lista.filter(x => x.e.k === 'ok');
+  lista.sort((a, b) => b.d - a.d);
+  const ch = (k, t) => `<button class="chip ${S.filtro === k ? 'on' : ''}" data-act="filtro" data-k="${k}">${t}</button>`;
+  return `${topAdmin('Control Pro · Flota', fechaLarga())}
+  <div class="card">
+    <div class="sm">Total por cobrar a repartidores</div>
+    <div class="big">${money(tot)}</div>
+    ${atr > 0 ? `<div class="sm st-atr">${money(atr)} atrasado o pasado de límite</div>` : '<div class="sm st-ok">Nadie atrasado</div>'}
+    <div class="grid3">
+      <div class="mini"><span class="xs">Activos hoy</span><b>${activosHoy} / ${act.length}</b></div>
+      <div class="mini"><span class="xs">Pedidos hoy</span><b>${vivos.length}</b></div>
+      <div class="mini"><span class="xs">Cuota hoy</span><b>${money(cuotaHoy)}</b></div>
+    </div>
+  </div>
+  ${S.pagosPend.length ? `<div class="note" data-act="verPend" style="cursor:pointer">${S.pagosPend.length} aviso(s) de pago por confirmar · tocar para ver</div>` : ''}
+  <div class="chips" style="padding-top:16px;padding-bottom:8px">${ch('todos', 'Todos')}${ch('atr', 'Atrasados')}${ch('ok', 'Al corriente')}</div>
+  <div class="list">${lista.length ? lista.map(({ r, e, d, n }) => `
+    <button class="item" data-act="rep" data-id="${r.id}">
+      <div class="av bg-${e.k}">${esc(iniciales(r.nombre))}</div>
+      <div class="t"><b>${esc(r.nombre)} · ${esc(r.numero)}</b><span class="sm">${n} pedidos hoy · ${textoPago(r)}</span></div>
+      <div class="r"><div style="font-size:15px;font-weight:700">${S.deudas[r.id] ? money(d) : '…'}</div><div class="xs st-${e.k}" style="font-weight:600">${e.t}</div></div>
+    </button>`).join('') : `<div class="empty">${S.reps.length ? 'Nadie en este filtro' : 'Aún no hay repartidores. Ve a Repartidores → Alta.'}</div>`}
+  </div>
+  <div class="xs" style="text-align:center;padding:14px">Cuota ${money(CUOTA)} por pedido · cancelados no pagan</div>`;
+}
+
+function verPend() {
+  sheet(`<h3>Avisos de pago</h3><div style="display:flex;flex-direction:column;gap:8px">${S.pagosPend.map(p => `
+    <div class="ped"><div class="h"><b>${esc(p.repNombre)} · ${money(p.monto)}</b><span class="sm">${esc(p.metodo)}</span></div>
+    ${p.referencia ? `<div class="sm">Ref: ${esc(p.referencia)}</div>` : ''}<div class="xs">${esc(p.fecha)} ${hora(p.creado)}</div>
+    <div class="row" style="margin-top:10px"><button class="btn p" data-act="confPago" data-id="${p.id}">Confirmar</button><button class="btn r" data-act="rechPago" data-id="${p.id}">Rechazar</button></div></div>`).join('') || '<div class="empty">No hay avisos</div>'}
+  </div><button class="btn w" style="margin-top:14px" data-act="cerrar">Cerrar</button>`);
+}
+
+async function cargarRepDet(id, silencioso) {
+  if (!silencioso) S.repDet = { id, dias: null, asignados: null };
+  const dias = [...Array(7)].map((_, i) => addDays(hoy(), -i));
+  try {
+    const [asg, ...res] = await Promise.all([
+      getDocs(query(collection(db, 'pedidos'), where('repId', '==', id), where('estado', '==', 'asignado'))),
+      ...dias.map(f => getAggregateFromServer(query(collection(db, 'pedidos'), where('repId', '==', id), where('fecha', '==', f)), { n: count(), c: sum('cobro') })),
+      ...dias.map(f => getAggregateFromServer(query(collection(db, 'pagos'), where('repId', '==', id), where('fecha', '==', f), where('estado', '==', 'confirmado')), { p: sum('monto') }))
+    ]);
+    if (S.repSel !== id) return;
+    S.repDet = {
+      id, asignados: asg.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.folio || 0) - (a.folio || 0)),
+      dias: dias.map((f, i) => ({ f, n: res[i].data().n, c: res[i].data().c || 0, p: res[7 + i].data().p || 0 }))
+    };
+  } catch (e) { if (S.repSel === id) S.repDet = { id, error: errMsg(e), dias: [], asignados: [] }; }
+  render();
+}
+
+function viewRep() {
+  const r = S.reps.find(x => x.id === S.repSel); if (!r) return '<div class="empty">No encontrado</div>';
+  const d = S.deudas[r.id], e = estadoRep(r), det = S.repDet?.id === r.id ? S.repDet : null;
+  const hoyRep = S.pedidosHoy.filter(p => p.repId === r.id && p.estado !== 'asignado').sort((a, b) => (b.folio || 0) - (a.folio || 0));
+  const pend = S.pagosPend.filter(p => p.repId === r.id);
+  const recordatorio = `Hola ${r.nombre}, te recuerdo que tu saldo con el call center de Grupo Farav es de ${money(d?.deuda || 0)} (${money(CUOTA)} por pedido). ¿Cuándo puedes pasar a pagar? Gracias.`;
+  return `${topAdmin(r.nombre, `${r.numero} · ${r.vehiculo || 'sin vehículo'} · ${r.tel || ''}`, 'panel')}
+  <div class="card" style="${['atr', 'lim'].includes(e.k) ? 'background:#1F1710;border-color:#4A3320' : ''}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="sm">Debe al call center</div><span class="tag bg-${e.k}">${e.t}</span></div>
+    <div class="big">${d ? money(d.deuda) : '…'}</div>
+    <div class="sm">${d ? `${d.pedidos} pedidos × ${money(CUOTA)} − ${money(d.pagado)} pagado` : ''} · límite ${money(r.limite ?? LIMITE_DEF)} · ${textoPago(r)}</div>
+    <div class="row" style="margin-top:14px"><button class="btn p" data-act="pagoAdmin" data-id="${r.id}">Registrar pago</button>
+    <a class="btn" href="${waLink(r.tel, recordatorio)}" target="_blank" rel="noopener">Recordar por WhatsApp</a></div>
+  </div>
+  ${bloqueado(r) && r.activo !== false ? '<div class="alert">Pasó su límite: no se le pueden asignar pedidos hasta que abone.</div>' : ''}
+  ${r.activo === false ? '<div class="alert">Repartidor desactivado.</div>' : ''}
+  ${pend.map(p => `<div class="note">Avisó pago de <b>${money(p.monto)}</b> (${esc(p.metodo)}${p.referencia ? ' · ' + esc(p.referencia) : ''})
+     <div class="row" style="margin-top:8px"><button class="btn p" data-act="confPago" data-id="${p.id}">Confirmar</button><button class="btn r" data-act="rechPago" data-id="${p.id}">Rechazar</button></div></div>`).join('')}
+  <h2>En curso</h2>
+  <div class="list">${!det || det.asignados === null ? '<div class="empty">Cargando…</div>' : det.asignados.length ? det.asignados.map(p => tarjetaPedido(p, true)).join('') : '<div class="empty">Sin pedidos en curso</div>'}</div>
+  <h2>Registro por día</h2>
+  <div class="tbl"><table><thead><tr><th>Día</th><th class="n">Pedidos</th><th class="n">Cuota</th><th class="n">Pagado</th></tr></thead><tbody>
+  ${!det || !det.dias ? '<tr><td colspan="4">Cargando…</td></tr>' : det.error ? `<tr><td colspan="4">${esc(det.error)}</td></tr>` : det.dias.map(x => `<tr><td>${diaCorto(x.f)}</td><td class="n">${Math.round(x.c / CUOTA)}${x.n * CUOTA > x.c ? ` <span class="xs">(+${x.n - Math.round(x.c / CUOTA)} canc.)</span>` : ''}</td><td class="n">${money(x.c)}</td><td class="n ${x.p ? 'st-ok' : ''}">${money(x.p)}</td></tr>`).join('')}
+  </tbody></table></div>
+  <h2>Terminados hoy</h2>
+  <div class="list">${hoyRep.length ? hoyRep.map(p => filaPedido(p)).join('') : '<div class="empty">Nada todavía</div>'}</div>
+  <div class="row" style="padding:18px 20px 0"><button class="btn" data-act="editar" data-id="${r.id}">Editar datos</button>
+  <button class="btn ${r.activo === false ? 'o' : 'r'}" data-act="toggleActivo" data-id="${r.id}">${r.activo === false ? 'Reactivar' : 'Desactivar'}</button></div>`;
+}
+
+function tarjetaPedido(p, admin) {
+  return `<div class="ped cur"><div class="h"><b>#${esc(p.folio)} · ${esc(p.tipo)}</b><span class="sm">${p.fecha !== hoy() ? diaCorto(p.fecha) + ' ' : ''}${hora(p.creado)}</span></div>
+  <div style="font-size:13px;color:#C7CDD4;margin-top:4px">${esc(p.origen || '—')} → ${esc(p.destino || '—')}</div>
+  <div class="sm">Cobrar viaje ${money(p.cotizacion)}${p.monto ? ' + pedido ' + money(p.monto) : ''}${admin ? '' : ''}</div>
+  ${p.mensaje ? `<div class="xs" style="margin-top:4px;white-space:pre-line">${esc(p.mensaje)}</div>` : ''}
+  <div class="row" style="margin-top:12px"><button class="btn p" data-act="entregar" data-id="${p.id}">Entregado</button><button class="btn r" data-act="cancelar" data-id="${p.id}">Cancelar</button></div></div>`;
+}
+function filaPedido(p) {
+  const c = p.estado === 'cancelado';
+  return `<div class="item" style="cursor:default;padding:10px 14px;font-size:13px"><div class="t ${c ? 'strike' : ''}">#${esc(p.folio)} · ${esc(p.tipo)} → ${esc(p.destino || '')}</div>
+  <div class="r ${c ? 'st-lim' : 'st-ok'}" style="font-weight:600;white-space:nowrap">${c ? 'Cancelado · $0' : 'Entregado · ' + money(p.cobro)}</div></div>`;
+}
+
+/* ---- Nuevo pedido ---- */
+function viewNuevo() {
+  const reps = S.reps.filter(r => r.activo !== false).map(r => {
+    const enCurso = S.pedidosHoy.filter(p => p.repId === r.id && p.estado === 'asignado').length;
+    const n = S.pedidosHoy.filter(p => p.repId === r.id && p.estado !== 'cancelado').length;
+    return { r, enCurso, n, b: bloqueado(r), e: estadoRep(r) };
+  }).sort((a, b) => (a.b - b.b) || (a.enCurso - b.enCurso) || (a.n - b.n));
+  const colorDot = x => x.b ? 'var(--red)' : x.enCurso ? 'var(--yel)' : 'var(--ac2)';
+  return `${topAdmin('Nuevo pedido', fechaLarga())}
+  <form class="form" id="fNuevo" data-form="nuevo">
+    <div><label for="nm">Mensaje del cliente (opcional, se pega)</label><textarea class="in" id="nm" name="mensaje" placeholder="Pega aquí lo que mandó el cliente por WhatsApp"></textarea></div>
+    <div><label>Tipo</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${TIPOS.map(t => `<button type="button" class="chip ${S.nuevo.tipo === t ? 'on' : ''}" data-act="tipo" data-t="${t}">${t}</button>`).join('')}</div></div>
+    <div class="grid2"><div><label for="no">Recoger en</label><input class="in" id="no" name="origen" placeholder="Negocio / dirección"></div>
+    <div><label for="nd">Entregar en</label><input class="in" id="nd" name="destino" required placeholder="Colonia / dirección"></div></div>
+    <div class="grid2"><div><label for="nmo">Monto del pedido</label><input class="in" id="nmo" name="monto" inputmode="decimal" placeholder="$0"></div>
+    <div><label for="nc">Cotización del viaje</label><input class="in" id="nc" name="cotizacion" inputmode="decimal" required placeholder="$45"></div></div>
+    <div><label for="ncl">Cliente / teléfono (opcional)</label><input class="in" id="ncl" name="cliente" placeholder="Nombre o número"></div>
+    <div><label>Asignar a</label><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+    ${reps.length ? reps.map(x => `<button type="button" class="repopt ${S.nuevo.repId === x.r.id ? 'on' : ''}" data-act="elegirRep" data-id="${x.r.id}" ${x.b ? 'disabled' : ''}>
+      <span class="dot" style="background:${colorDot(x)}"></span>
+      <span style="flex:1"><span style="display:block;font-size:14px;font-weight:600">${esc(x.r.nombre)} · ${esc(x.r.numero)}</span>
+      <span class="xs" style="${x.b ? 'color:var(--red)' : ''}">${x.b ? `Bloqueado · debe ${money(S.deudas[x.r.id]?.deuda)}` : `${x.enCurso ? x.enCurso + ' en curso' : 'Libre'} · ${x.n} hoy · debe ${money(S.deudas[x.r.id]?.deuda || 0)}`}</span></span></button>`).join('') : '<div class="empty">Primero da de alta repartidores</div>'}
+    </div></div>
+    <button class="btn wa w" type="submit" style="min-height:52px">${I.send} Asignar y enviar por WhatsApp</button>
+    <div class="xs" style="text-align:center">Se guarda el pedido y suma ${money(CUOTA)} a la cuenta del repartidor</div>
+  </form>`;
+}
+async function crearPedido(f) {
+  const r = S.reps.find(x => x.id === S.nuevo.repId);
+  if (!r) return toast('Elige un repartidor');
+  if (bloqueado(r)) return toast('Ese repartidor está bloqueado por adeudo');
+  if (!f.destino.value.trim()) return toast('Falta a dónde se entrega');
+  const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+  try {
+    const folio = await runTransaction(db, async tx => {
+      const ref = doc(db, 'meta', 'contador'); const s = await tx.get(ref);
+      const n = (s.exists() ? (s.data().pedidos || 1000) : 1000) + 1;
+      tx.set(ref, { pedidos: n }, { merge: true }); return n;
+    });
+    const p = {
+      folio, repId: r.id, repEmail: r.email, repNombre: r.nombre, repNumero: r.numero,
+      tipo: S.nuevo.tipo, origen: f.origen.value.trim(), destino: f.destino.value.trim(),
+      monto: num(f.monto.value), cotizacion: num(f.cotizacion.value), cliente: f.cliente.value.trim(), mensaje: f.mensaje.value.trim(),
+      estado: 'asignado', motivo: '', cuota: CUOTA, cobro: CUOTA, fecha: hoy(),
+      creado: serverTimestamp(), actualizado: serverTimestamp(), creadoPor: lower(S.user.email)
+    };
+    await addDoc(collection(db, 'pedidos'), p);
+    const msg = `*Grupo Farav · Pedido #${folio}*\nTipo: ${p.tipo}\nRecoger: ${p.origen || '—'}\nEntregar: ${p.destino}\n${p.monto ? `Monto del pedido: ${money(p.monto)}\n` : ''}Cobrar viaje: ${money(p.cotizacion)}${p.cliente ? `\nCliente: ${p.cliente}` : ''}${p.mensaje ? `\n\nMensaje del cliente:\n${p.mensaje}` : ''}\n\nAl terminar marca Entregado o Cancelado en la app:\n${location.origin}`;
+    const link = waLink(r.tel, msg);
+    f.reset(); S.nuevo.repId = null; forceRender();
+    sheet(`<h3>Pedido #${folio} asignado</h3><div class="sm" style="margin-bottom:14px">A ${esc(r.nombre)} · se sumaron ${money(CUOTA)} a su cuenta.</div>
+      <a class="btn wa w" style="min-height:52px" href="${link}" target="_blank" rel="noopener" data-act="cerrar">${I.send} Abrir WhatsApp de ${esc(r.nombre.split(' ')[0])}</a>
+      <button class="btn w" style="margin-top:10px" data-act="cerrar">Listo</button>`);
+  } catch (e) { toast(errMsg(e)); }
+  btn.disabled = false;
+}
+
+/* ---- Repartidores / Alta ---- */
+function viewReps() {
+  return `${topAdmin('Repartidores', `${S.reps.filter(r => r.activo !== false).length} activos de ${S.reps.length}`)}
+  <div style="padding:0 20px 12px"><button class="btn p w" data-act="alta">${I.plus} Alta de repartidor</button></div>
+  <div class="list">${S.reps.map(r => { const e = estadoRep(r); return `
+    <button class="item" data-act="rep" data-id="${r.id}"><div class="av bg-${e.k}">${esc(iniciales(r.nombre))}</div>
+    <div class="t"><b>${esc(r.nombre)} · ${esc(r.numero)}</b><span class="sm">${esc(r.email)}</span></div>
+    <div class="r"><span class="tag bg-${e.k}">${e.t}</span></div></button>`; }).join('') || '<div class="empty">Aún no hay repartidores</div>'}</div>`;
+}
+function viewAlta() {
+  const r = S.editId ? S.reps.find(x => x.id === S.editId) : null;
+  const fr = r?.frecuencia || 1;
+  return `${topAdmin(r ? 'Editar repartidor' : 'Alta de repartidor', r ? r.numero : 'Se le asigna número automático', r ? 'rep' : 'reps')}
+  <form class="form" id="fAlta" data-form="alta">
+    <div><label for="an">Nombre completo</label><input class="in" id="an" name="nombre" required value="${esc(r?.nombre || '')}" placeholder="Ej. Luis Ramírez"></div>
+    <div><label for="ae">Correo para entrar (Gmail u otro)</label><input class="in" id="ae" name="email" type="email" required value="${esc(r?.email || '')}" ${r ? 'readonly style="opacity:.6"' : ''} placeholder="correo@gmail.com">${r ? '<div class="xs" style="margin-top:4px">El correo no se cambia para no perder su historial. Si cambió, da de alta uno nuevo.</div>' : ''}</div>
+    <div><label for="at">WhatsApp (10 dígitos)</label><input class="in" id="at" name="tel" inputmode="tel" required value="${esc(r?.tel || '')}" placeholder="229 000 0000"></div>
+    <div class="grid2"><div><label for="av">Vehículo</label><input class="in" id="av" name="vehiculo" value="${esc(r?.vehiculo || '')}" placeholder="Moto / placas"></div>
+    <div><label for="az">Zona</label><input class="in" id="az" name="zona" value="${esc(r?.zona || '')}" placeholder="Boca del Río"></div></div>
+    <div class="grid2"><div><label>Cuota por pedido</label><div class="in" style="display:flex;align-items:center;background:var(--acbg);color:var(--ac2);font-weight:700">${money(CUOTA)} fijo</div></div>
+    <div><label for="al">Límite de adeudo</label><input class="in" id="al" name="limite" inputmode="numeric" value="${r?.limite ?? LIMITE_DEF}"></div></div>
+    <div><label>Cómo paga al call center</label><div class="grid3" style="margin-top:6px">
+      ${[[1, 'Diario'], [3, 'Cada 3 días'], [7, 'Semanal']].map(([v, t]) => `<label><input class="rad" type="radio" name="frecuencia" value="${v}" ${fr === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}
+    </div></div>
+    <label style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:var(--card);font-size:14px;color:var(--tx)">
+      <span><b style="display:block">Bloqueo automático</b><span class="sm">Sin pedidos nuevos si pasa el límite</span></span>
+      <input type="checkbox" name="bloqueo" ${r?.bloqueoAuto === false ? '' : 'checked'} style="width:24px;height:24px;accent-color:#2DD4BF"></label>
+    <button class="btn p w" type="submit" style="min-height:52px">${r ? 'Guardar cambios' : 'Dar de alta'}</button>
+  </form>`;
+}
+async function guardarRep(f) {
+  const email = lower(f.email.value);
+  const datos = {
+    nombre: f.nombre.value.trim(), tel: f.tel.value.replace(/\D/g, ''), vehiculo: f.vehiculo.value.trim(), zona: f.zona.value.trim(),
+    limite: num(f.limite.value) || LIMITE_DEF, frecuencia: parseInt(f.frecuencia.value) || 1, bloqueoAuto: f.bloqueo.checked
+  };
+  if (datos.tel.length < 10) return toast('El WhatsApp debe tener 10 dígitos');
+  const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+  try {
+    if (S.editId) {
+      await updateDoc(doc(db, 'repartidores', S.editId), datos);
+      toast('Guardado'); S.repSel = S.editId; S.view = 'rep'; S.editId = null;
+    } else {
+      if (S.reps.some(r => r.email === email)) { btn.disabled = false; return toast('Ese correo ya está dado de alta'); }
+      const n = await runTransaction(db, async tx => {
+        const ref = doc(db, 'meta', 'contador'); const s = await tx.get(ref);
+        const n = (s.exists() ? (s.data().reps || 0) : 0) + 1; tx.set(ref, { reps: n }, { merge: true }); return n;
+      });
+      const ref = await addDoc(collection(db, 'repartidores'), { ...datos, email, numero: 'R-' + String(n).padStart(2, '0'), activo: true, creado: serverTimestamp(), ultimoPago: null });
+      toast(`${datos.nombre} dado de alta`);
+      const bienvenida = `Hola ${datos.nombre}, ya tienes acceso a Control Pro Flota de Grupo Farav: ${location.origin}\nEntra con tu correo ${email} (botón de Google si es Gmail, o "Crear mi contraseña").`;
+      S.repSel = ref.id; S.view = 'rep'; cargarRepDet(ref.id);
+      sheet(`<h3>Listo, ya está dado de alta</h3><div class="sm" style="margin-bottom:14px">Mándale el enlace de la app para que entre.</div>
+        <a class="btn wa w" href="${waLink(datos.tel, bienvenida)}" target="_blank" rel="noopener" data-act="cerrar">${I.send} Enviar acceso por WhatsApp</a>
+        <button class="btn w" style="margin-top:10px" data-act="cerrar">Cerrar</button>`);
+    }
+    forceRender();
+  } catch (e) { toast(errMsg(e)); btn.disabled = false; }
+}
+
+/* ---- Pagos ---- */
+function formPago(titulo, monto, metodos, act, extra) {
+  sheet(`<h3>${titulo}</h3><form class="form" style="padding:0" data-form="${act}" ${extra || ''}>
+    <div><label for="pm">Monto</label><input class="in" id="pm" name="monto" inputmode="decimal" required value="${monto > 0 ? Math.round(monto) : ''}"></div>
+    <div><label>Forma de pago</label><div class="grid${metodos.length}" style="display:grid;grid-template-columns:repeat(${metodos.length},minmax(0,1fr));gap:8px;margin-top:6px">
+      ${metodos.map((m, i) => `<label><input class="rad" type="radio" name="metodo" value="${m}" ${i === 0 ? 'checked' : ''}><span>${m}</span></label>`).join('')}</div></div>
+    <div><label for="pr">Referencia / nota (opcional)</label><input class="in" id="pr" name="referencia" placeholder="Últimos dígitos, banco, etc."></div>
+    <button class="btn p w" type="submit">Guardar</button><button type="button" class="btn w" data-act="cerrar">Cancelar</button></form>`);
+}
+async function guardarPagoAdmin(f) {
+  const r = S.reps.find(x => x.id === f.dataset.id); const monto = num(f.monto.value);
+  if (!r || monto <= 0) return toast('Monto no válido');
+  try {
+    await addDoc(collection(db, 'pagos'), { repId: r.id, repEmail: r.email, repNombre: r.nombre, monto, metodo: f.metodo.value, referencia: f.referencia.value.trim(), estado: 'confirmado', fecha: hoy(), creado: serverTimestamp(), confirmadoPor: lower(S.user.email) });
+    await updateDoc(doc(db, 'repartidores', r.id), { ultimoPago: serverTimestamp() });
+    cerrar(); toast(`Pago de ${money(monto)} registrado`); pedirDeuda([r.id]); cargarRepDet(r.id, true);
+  } catch (e) { toast(errMsg(e)); }
+}
+async function confPago(id, ok) {
+  const p = S.pagosPend.find(x => x.id === id); if (!p) return;
+  try {
+    await updateDoc(doc(db, 'pagos', id), ok ? { estado: 'confirmado', fecha: hoy(), confirmadoPor: lower(S.user.email) } : { estado: 'rechazado', confirmadoPor: lower(S.user.email) });
+    if (ok) await updateDoc(doc(db, 'repartidores', p.repId), { ultimoPago: serverTimestamp() });
+    toast(ok ? 'Pago confirmado' : 'Aviso rechazado'); pedirDeuda([p.repId]); if (S.repSel === p.repId) cargarRepDet(p.repId, true);
+    if ($('#layer').innerHTML && S.view !== 'rep') verPend();
+  } catch (e) { toast(errMsg(e)); }
+}
+
+/* ---- Reportes ---- */
+function viewReportes() {
+  const R = S.reporte;
+  return `${topAdmin('Reportes', 'Pedidos y cuotas por repartidor')}
+  <form class="form" data-form="reporte"><div class="grid2"><div><label for="rd">Desde</label><input class="in" id="rd" name="desde" type="date" value="${R?.desde || hoy()}"></div>
+  <div><label for="rh">Hasta</label><input class="in" id="rh" name="hasta" type="date" value="${R?.hasta || hoy()}"></div></div>
+  <div class="row"><button type="button" class="btn" data-act="rango" data-d="0">Hoy</button><button type="button" class="btn" data-act="rango" data-d="6">7 días</button><button class="btn p" type="submit">Ver</button></div></form>
+  ${R ? R.cargando ? '<div class="empty">Cargando…</div>' : `
+  <h2>${R.desde === R.hasta ? diaCorto(R.desde) : diaCorto(R.desde) + ' a ' + diaCorto(R.hasta)} · ${R.tot.n} pedidos · ${money(R.tot.c)}</h2>
+  <div class="tbl"><table><thead><tr><th>Repartidor</th><th class="n">Pedidos</th><th class="n">Canc.</th><th class="n">Cuota</th></tr></thead><tbody>
+  ${R.filas.map(x => `<tr><td>${esc(x.nombre)}</td><td class="n">${x.n}</td><td class="n">${x.k}</td><td class="n">${money(x.c)}</td></tr>`).join('') || '<tr><td colspan="4">Sin pedidos</td></tr>'}
+  </tbody></table></div>
+  <div style="padding:14px 20px"><button class="btn o w" data-act="csv">Descargar para Excel (CSV)</button></div>` : ''}`;
+}
+async function generarReporte(desde, hasta) {
+  if (hasta < desde) [desde, hasta] = [hasta, desde];
+  if (addDays(desde, 31) < hasta) return toast('Máximo 31 días');
+  S.reporte = { desde, hasta, cargando: true }; forceRender();
+  try {
+    const qs = await getDocs(query(collection(db, 'pedidos'), where('fecha', '>=', desde), where('fecha', '<=', hasta)));
+    const m = {};
+    qs.docs.forEach(d => { const p = d.data(); const k = p.repId; m[k] ||= { nombre: `${p.repNombre} · ${p.repNumero}`, n: 0, k: 0, c: 0 };
+      if (p.estado === 'cancelado') m[k].k++; else m[k].n++; m[k].c += p.cobro || 0; });
+    const filas = Object.values(m).sort((a, b) => b.n - a.n);
+    S.reporte = { desde, hasta, filas, docs: qs.docs.map(d => d.data()), tot: { n: filas.reduce((a, x) => a + x.n, 0), c: filas.reduce((a, x) => a + x.c, 0) } };
+  } catch (e) { toast(errMsg(e)); S.reporte = null; }
+  forceRender();
+}
+function descargarCSV() {
+  const R = S.reporte; if (!R?.docs) return;
+  const col = ['fecha', 'folio', 'repNumero', 'repNombre', 'tipo', 'origen', 'destino', 'cliente', 'monto', 'cotizacion', 'estado', 'motivo', 'cobro'];
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const txt = '﻿' + col.join(',') + '\n' + R.docs.sort((a, b) => (a.folio || 0) - (b.folio || 0)).map(p => col.map(c => q(p[c])).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+  a.download = `pedidos_${R.desde}_${R.hasta}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ================= Repartidor ================= */
+function iniciarRep() {
+  const email = S.me.email;
+  S.unsub.push(onSnapshot(doc(db, 'repartidores', S.me.id), d => { if (d.exists()) { S.me = { id: d.id, ...d.data() }; if (S.me.activo === false) { limpiar(); renderSinAcceso('Tu cuenta fue desactivada. Habla con el administrador.'); return; } render(); } }));
+  S.unsub.push(onSnapshot(query(collection(db, 'pedidos'), where('repEmail', '==', email), where('estado', '==', 'asignado')), qs => {
+    S.mis.asignados = qs.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.folio || 0) - (a.folio || 0)); render();
+  }, e => toast(errMsg(e))));
+  S.unsub.push(onSnapshot(query(collection(db, 'pedidos'), where('repEmail', '==', email), where('fecha', '==', hoy())), qs => {
+    S.mis.hoy = qs.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.folio || 0) - (a.folio || 0)); cargarMiDeuda(); render();
+  }, e => toast(errMsg(e))));
+  S.unsub.push(onSnapshot(query(collection(db, 'pagos'), where('repEmail', '==', email), where('estado', '==', 'pendiente')), qs => {
+    S.mis.pagosPend = qs.docs.map(d => ({ id: d.id, ...d.data() })); cargarMiDeuda(); render();
+  }, e => toast(errMsg(e))));
+  render();
+}
+let tMi = null;
+function cargarMiDeuda() { clearTimeout(tMi); tMi = setTimeout(async () => { if (!navigator.onLine || !S.me) return; try { S.mis.deuda = await deudaDe('repEmail', S.me.email); render(); } catch (e) {} }, 600); }
+
+function viewMi() {
+  const m = S.mis, r = S.me, d = m.deuda;
+  const lim = r.limite ?? LIMITE_DEF;
+  const estado = !d ? { k: 'off', t: '…' } : d.deuda <= 0 ? { k: 'ok', t: 'Al corriente' } : d.deuda > lim ? { k: 'lim', t: 'Pasaste tu límite' } : (diasDesde(r.ultimoPago || r.creado) ?? 0) > (r.frecuencia || 1) ? { k: 'atr', t: 'Atrasado' } : { k: 'pend', t: 'Pendiente' };
+  const asignHoy = m.hoy.length, canc = m.hoy.filter(p => p.estado === 'cancelado').length, entr = m.hoy.filter(p => p.estado === 'entregado').length;
+  const terminados = m.hoy.filter(p => p.estado !== 'asignado');
+  const pendiente = m.pagosPend.reduce((a, p) => a + p.monto, 0);
+  return `<div class="top"><div class="t"><div class="sm">${esc(r.numero)} · ${fechaLarga()}</div><h1>Hola, ${esc(String(r.nombre).split(' ')[0])}</h1></div>
+    <button class="icon-btn" aria-label="Salir" data-act="salir">${I.out}</button></div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="sm">Debes al call center</div><span class="tag bg-${estado.k}">${estado.t}</span></div>
+    <div class="big">${d ? money(d.deuda) : '…'}</div>
+    <div class="sm">${money(CUOTA)} por pedido · cancelados no cuentan · límite ${money(lim)}</div>
+    <div class="grid3"><div class="mini"><span class="xs">Asignados hoy</span><b>${asignHoy}</b></div><div class="mini"><span class="xs">Entregados</span><b>${entr}</b></div><div class="mini"><span class="xs">Cancelados</span><b class="st-lim">${canc}</b></div></div>
+    <button class="btn o w" style="margin-top:12px" data-act="avisarPago">Avisar que ya pagué</button>
+  </div>
+  ${pendiente ? `<div class="note">Pago de ${money(pendiente)} por confirmar del call center</div>` : ''}
+  ${estado.k === 'lim' && r.bloqueoAuto !== false ? '<div class="alert">Pasaste tu límite de adeudo: no te llegarán pedidos nuevos hasta que abones.</div>' : ''}
+  <h2>En curso</h2>
+  <div class="list">${m.asignados.length ? m.asignados.map(p => tarjetaPedido(p, false)).join('') : '<div class="empty">Sin pedidos en curso</div>'}</div>
+  <h2>Terminados hoy</h2>
+  <div class="list">${terminados.length ? terminados.map(filaPedido).join('') : '<div class="empty">Nada todavía</div>'}</div>`;
+}
+async function guardarAviso(f) {
+  const monto = num(f.monto.value); if (monto <= 0) return toast('Monto no válido');
+  try {
+    await addDoc(collection(db, 'pagos'), { repId: S.me.id, repEmail: S.me.email, repNombre: S.me.nombre, monto, metodo: f.metodo.value, referencia: f.referencia.value.trim(), estado: 'pendiente', fecha: hoy(), creado: serverTimestamp() });
+    cerrar(); toast('Aviso enviado al call center');
+  } catch (e) { toast(errMsg(e)); }
+}
+
+/* ---- Entregar / cancelar (admin y repartidor) ---- */
+function buscarPedido(id) { return [...S.mis.asignados, ...(S.repDet?.asignados || []), ...S.pedidosHoy].find(p => p.id === id); }
+async function entregar(id) {
+  const p = buscarPedido(id); if (!p) return;
+  try { await updateDoc(doc(db, 'pedidos', id), { estado: 'entregado', cobro: p.cuota ?? CUOTA, actualizado: serverTimestamp() }); toast(`#${p.folio} entregado`); if (S.role === 'admin') cargarRepDet(p.repId, true); }
+  catch (e) { toast(errMsg(e)); }
+}
+function pedirCancelar(id) {
+  const p = buscarPedido(id); if (!p) return;
+  sheet(`<h3>Cancelar pedido #${esc(p.folio)}</h3><div class="sm" style="margin-bottom:12px">¿Por qué se cancela? Este pedido no paga los ${money(CUOTA)}.</div>
+  <form class="form" style="padding:0" data-form="cancelar" data-id="${id}">
+    <div class="grid2">${MOTIVOS.map((m, i) => `<label><input class="rad" type="radio" name="motivo" value="${m}" ${i === 0 ? 'checked' : ''}><span>${m}</span></label>`).join('')}</div>
+    <div><label for="cm">Detalle (opcional)</label><input class="in" id="cm" name="detalle" placeholder="Ej. el cliente ya no contestó"></div>
+    <button class="btn r w" type="submit">Cancelar pedido</button><button type="button" class="btn w" data-act="cerrar">Volver</button></form>`);
+}
+async function cancelar(f) {
+  const id = f.dataset.id, p = buscarPedido(id);
+  const motivo = f.motivo.value + (f.detalle.value.trim() ? ': ' + f.detalle.value.trim() : '');
+  try { await updateDoc(doc(db, 'pedidos', id), { estado: 'cancelado', cobro: 0, motivo, actualizado: serverTimestamp() }); cerrar(); toast('Pedido cancelado · $0'); if (S.role === 'admin' && p) { pedirDeuda([p.repId]); cargarRepDet(p.repId, true); } }
+  catch (e) { toast(errMsg(e)); }
+}
+
+/* ================= Render y eventos ================= */
+function render() {
+  if (!S.user || !S.role) return;
+  if (S.role === 'rep') { $('#app').innerHTML = viewMi(); return; }
+  const f = document.activeElement?.closest?.('#app form');
+  if (f && ['nuevo', 'alta', 'reporte'].includes(f.dataset.form)) return; // no borrar lo que se está escribiendo
+  const v = { panel: viewPanel, rep: viewRep, nuevo: viewNuevo, reps: viewReps, alta: viewAlta, reportes: viewReportes }[S.view] || viewPanel;
+  $('#app').innerHTML = v() + navAdmin();
+}
+
+const ACTS = {
+  google: loginGoogle, olvide, crearPass,
+  salir: () => signOut(auth),
+  reenviar: async () => { try { await sendEmailVerification(auth.currentUser); toast('Correo reenviado'); } catch (e) { toast(errMsg(e)); } },
+  yaVerifique: async () => { await reload(auth.currentUser); await auth.currentUser.getIdToken(true); onUser(auth.currentUser); },
+  cerrar, cerrarFondo: (d, el, e) => { if (e.target === el) cerrar(); },
+  tab: d => { if (d.v === 'rep' && S.editId) { S.view = 'rep'; S.editId = null; } else { S.view = d.v; S.editId = null; if (d.v !== 'rep') S.repSel = null; } forceRender(); scrollTo(0, 0); },
+  filtro: d => { S.filtro = d.k; forceRender(); },
+  rep: d => { S.repSel = d.id; S.view = 'rep'; cargarRepDet(d.id); forceRender(); scrollTo(0, 0); },
+  alta: () => { S.editId = null; S.view = 'alta'; forceRender(); },
+  editar: d => { S.editId = d.id; S.view = 'alta'; forceRender(); },
+  toggleActivo: async d => { const r = S.reps.find(x => x.id === d.id); if (!r) return; if (r.activo !== false && !confirmar(`¿Desactivar a ${r.nombre}? Ya no podrá entrar ni recibir pedidos.`)) return; try { await updateDoc(doc(db, 'repartidores', r.id), { activo: r.activo === false }); toast('Listo'); } catch (e) { toast(errMsg(e)); } },
+  tipo: (d, el) => { S.nuevo.tipo = d.t; el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === el)); },
+  elegirRep: (d, el) => { S.nuevo.repId = d.id; document.querySelectorAll('.repopt').forEach(c => c.classList.toggle('on', c === el)); },
+  verPend,
+  pagoAdmin: d => { const r = S.reps.find(x => x.id === d.id); formPago(`Pago de ${esc(r.nombre)}`, S.deudas[r.id]?.deuda || 0, ['Efectivo', 'Transferencia'], 'pagoAdmin', `data-id="${r.id}"`); },
+  confPago: d => confPago(d.id, true), rechPago: d => confPago(d.id, false),
+  avisarPago: () => formPago('Avisar pago al call center', S.mis.deuda?.deuda || 0, ['Transferencia', 'Efectivo'], 'aviso'),
+  entregar: d => entregar(d.id), cancelar: d => pedirCancelar(d.id),
+  rango: d => { const h = hoy(); generarReporte(addDays(h, -Number(d.d)), h); },
+  csv: descargarCSV
+};
+function confirmar(t) { return window.confirm(t); }
+function forceRender() { document.activeElement?.blur?.(); render(); }
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = ACTS[el.dataset.act]; if (!fn) return;
+  if (el.tagName !== 'A') e.preventDefault();
+  fn(el.dataset, el, e);
+});
+document.addEventListener('submit', e => {
+  const f = e.target; e.preventDefault();
+  ({ login: loginCorreo, nuevo: () => crearPedido(f), alta: () => guardarRep(f), pagoAdmin: () => guardarPagoAdmin(f), aviso: () => guardarAviso(f), cancelar: () => cancelar(f),
+     reporte: () => generarReporte(f.desde.value, f.hasta.value) }[f.dataset.form] || (() => {}))();
+});
+</script>
+</body>
+</html>

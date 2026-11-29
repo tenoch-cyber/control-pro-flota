@@ -1,0 +1,87 @@
+CONTROL PRO FLOTA · GRUPO FARAV
+Guía para ponerla en marcha (todo desde el celular)
+=====================================================
+
+ARCHIVOS
+- index.html, manifest.json, sw.js, icon-192.png, icon-512.png  → la app
+- firebase.json                  → configuración de publicación
+- firestore.rules                → reglas de seguridad (se pegan en la consola)
+- .github/workflows/deploy.yml   → publica sola en Firebase Hosting cada cambio en main
+
+-----------------------------------------------------
+PASO 1 · Crear el proyecto de Firebase
+-----------------------------------------------------
+1. console.firebase.google.com → Agregar proyecto → nombre: control-pro-flota
+   (Google Analytics: no hace falta). Anota el ID del proyecto (ej. control-pro-flota-1a2b3).
+2. Compilación → Authentication → Comenzar → Método de acceso:
+   - Google → Habilitar → elige tu correo de soporte → Guardar.
+   - Correo electrónico/contraseña → Habilitar (solo el primer interruptor) → Guardar.
+3. Authentication → Plantillas → icono de lápiz/idioma → Español.
+4. Compilación → Firestore Database → Crear base de datos → ubicación (us-central o nam5)
+   → Modo de producción.
+5. Firestore → pestaña Reglas → borra todo, pega el contenido de firestore.rules → Publicar.
+6. Compilación → Hosting → Comenzar (solo para activarlo; puedes saltar los pasos del CLI).
+
+-----------------------------------------------------
+PASO 2 · Repositorio de GitHub (como hiciste con Control Pro)
+-----------------------------------------------------
+1. Crea un repo nuevo, por ejemplo tenoch-cyber/control-pro-flota.
+2. Add file → Upload files → sube: index.html, manifest.json, sw.js, icon-192.png,
+   icon-512.png, firebase.json, firestore.rules, LEEME.txt → Commit.
+3. Add file → Create new file → en el nombre escribe exactamente:
+      .github/workflows/deploy.yml
+   y pega el contenido de deploy.yml → Commit.
+
+-----------------------------------------------------
+PASO 3 · Secretos para que se publique sola
+-----------------------------------------------------
+1. Firebase → engrane → Configuración del proyecto → Cuentas de servicio
+   → Generar nueva clave privada (se descarga un .json).
+2. GitHub → repo → Settings → Secrets and variables → Actions → New repository secret:
+   - FIREBASE_SERVICE_ACCOUNT  = todo el contenido del .json
+   - FIREBASE_PROJECT_ID       = el ID del proyecto
+3. GitHub → Actions → "Publicar en Firebase Hosting" → Run workflow.
+   Al terminar en verde, la app queda en:  https://<ID-del-proyecto>.web.app
+   (Si sale error de permisos, en console.cloud.google.com → IAM, a la cuenta
+   firebase-adminsdk dale el rol "Administrador de Firebase Hosting" y vuelve a correrlo.)
+
+-----------------------------------------------------
+PASO 4 · Hacerte administrador (una sola vez)
+-----------------------------------------------------
+1. Abre la app y entra con tu Google. Te dirá "Sin acceso" (es normal).
+2. Firebase → Firestore → Iniciar colección → ID de colección: admins
+   → ID del documento: tu correo EN MINÚSCULAS (ej. tucorreo@gmail.com)
+   → agrega un campo: nombre = Jose (texto) → Guardar.
+3. Vuelve a la app, sal y entra de nuevo → ya ves el Panel.
+   Para otra persona del call center, repite el paso 2 con su correo.
+
+-----------------------------------------------------
+PASO 5 · Dar de alta repartidores
+-----------------------------------------------------
+Repartidores → Alta de repartidor → llena sus datos → Dar de alta → "Enviar acceso por
+WhatsApp". El repartidor:
+- Con Gmail: toca "Entrar con Google".
+- Sin Gmail: escribe su correo y una contraseña → "Crear mi contraseña" → abre el correo
+  de confirmación → "Ya lo confirmé".
+
+-----------------------------------------------------
+CÓMO FUNCIONA
+-----------------------------------------------------
+- Cada pedido asignado suma $5 al repartidor. Si se cancela (con motivo) queda en $0.
+- Adeudo = cuotas de pedidos − pagos confirmados.
+- Semáforo: Al corriente / Pendiente / Atrasado (más días sin pagar que su frecuencia)
+  / Pasó límite (bloqueado para nuevos pedidos si tiene el bloqueo automático).
+- Pagos: el admin registra efectivo o transferencia; el repartidor puede "Avisar que ya
+  pagué" y el admin lo confirma o rechaza.
+- Nuevo pedido: guarda el pedido con folio y abre el WhatsApp del repartidor con el
+  mensaje ya escrito.
+- Reportes por día o rango (máx. 31 días) y descarga CSV para Excel.
+- Sin internet se puede ver y marcar pedidos; asignar pedidos nuevos y ver adeudos
+  actualizados necesita señal.
+
+SEGURIDAD (reglas)
+- Solo entran correos confirmados que estén en admins o en repartidores.
+- Un repartidor solo ve lo suyo, solo puede marcar sus pedidos en curso como Entregado
+  o Cancelado, y solo puede AVISAR pagos (no confirmarlos ni cambiar su adeudo).
+
+Hecho por Grupo Farav

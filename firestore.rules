@@ -1,0 +1,64 @@
+rules_version = '2';
+// Control Pro Flota · Grupo Farav
+// Pega este texto en Firebase → Firestore Database → Reglas → Publicar
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(myEmail()));
+    }
+
+    // Administradores: se agregan a mano en la consola (id del documento = correo en minúsculas)
+    match /admins/{email} {
+      allow read: if signedIn() && (email == myEmail() || isAdmin());
+      allow write: if false;
+    }
+
+    // Contadores de folio y número de repartidor
+    match /meta/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /repartidores/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.email == myEmail());
+      allow write: if isAdmin();
+    }
+
+    match /pedidos/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.repEmail == myEmail());
+      allow create, delete: if isAdmin();
+      // El repartidor solo puede marcar SU pedido en curso como entregado o cancelado
+      allow update: if isAdmin() || (
+        signedIn()
+        && resource.data.repEmail == myEmail()
+        && resource.data.estado == 'asignado'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'motivo', 'cobro', 'actualizado'])
+        && (
+          (request.resource.data.estado == 'entregado' && request.resource.data.cobro == resource.data.cuota)
+          || (request.resource.data.estado == 'cancelado' && request.resource.data.cobro == 0
+              && request.resource.data.motivo is string && request.resource.data.motivo.size() > 0)
+        )
+      );
+    }
+
+    match /pagos/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.repEmail == myEmail());
+      // El repartidor solo puede AVISAR un pago (queda pendiente hasta que el admin lo confirma)
+      allow create: if isAdmin() || (
+        signedIn()
+        && request.resource.data.repEmail == myEmail()
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.monto is number
+        && request.resource.data.monto > 0
+        && get(/databases/$(database)/documents/repartidores/$(request.resource.data.repId)).data.email == myEmail()
+      );
+      allow update, delete: if isAdmin();
+    }
+  }
+}
