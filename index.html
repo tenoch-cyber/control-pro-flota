@@ -76,6 +76,7 @@ th.n,td.n{text-align:right}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#E6E8EB;color:#0E1116;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:30;max-width:90%;text-align:center}
 .offline{background:#3B2A1A;color:var(--org);font-size:12px;text-align:center;padding:6px}
 .firma{position:fixed;left:10px;bottom:calc(74px + env(safe-area-inset-bottom));font-size:10px;color:var(--dim);z-index:4;pointer-events:none}
+body:not(:has(.nav)) .firma{bottom:calc(10px + env(safe-area-inset-bottom))}
 .login{padding:0 24px;max-width:420px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh}
 .logo{width:64px;height:64px;border-radius:18px;background:var(--acbg);border:1px solid var(--ac);display:flex;align-items:center;justify-content:center}
 .gbtn{background:#fff;color:#1F1F1F;border-color:#fff}
