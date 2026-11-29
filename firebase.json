@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "farav-repartidores",
     "public": ".",
     "ignore": ["**/.*", "firebase.json", "firestore.rules", "LEEME.txt", "**/node_modules/**"],
     "headers": [
