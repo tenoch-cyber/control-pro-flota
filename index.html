@@ -742,6 +742,8 @@ function confirmar(t) { return window.confirm(t); }
 function forceRender() { document.activeElement?.blur?.(); render(); }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
+  // Toques dentro de la ventanita (botón Guardar, opciones de pago, campos) no deben bloquearse
+  if (el.dataset.act === 'cerrarFondo' && e.target !== el) return;
   const fn = ACTS[el.dataset.act]; if (!fn) return;
   if (el.tagName !== 'A') e.preventDefault();
   fn(el.dataset, el, e);
