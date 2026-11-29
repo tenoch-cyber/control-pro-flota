@@ -111,7 +111,7 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, reload
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, getDocs,
-  addDoc, updateDoc, query, where, limit, onSnapshot, serverTimestamp, runTransaction, getAggregateFromServer, sum, count
+  addDoc, updateDoc, query, where, limit, onSnapshot, serverTimestamp, runTransaction, getCountFromServer
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 /* ================= Configuración ================= */
@@ -154,7 +154,7 @@ function errMsg(e) {
     'auth/user-not-found': 'No existe una cuenta con ese correo', 'auth/email-already-in-use': 'Ese correo ya tiene contraseña. Usa "Entrar" o "Olvidé mi contraseña"',
     'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres', 'auth/invalid-email': 'Correo no válido',
     'auth/too-many-requests': 'Demasiados intentos, espera unos minutos', 'auth/network-request-failed': 'Sin internet',
-    'permission-denied': 'No tienes permiso para esto', 'unavailable': 'Sin conexión, se intentará de nuevo', 'failed-precondition': 'Necesitas internet para esta acción'
+    'permission-denied': 'No tienes permiso para esto', 'unavailable': 'Sin conexión, se intentará de nuevo'
   };
   return m[c] || (e?.message || 'Error');
 }
@@ -284,20 +284,24 @@ function renderSinAcceso(msg) {
 }
 
 /* ================= Deudas ================= */
+// Solo filtros de igualdad: no requiere índices compuestos en Firestore
+const sumaMontos = qs => qs.docs.reduce((a, d) => a + (Number(d.data().monto) || 0), 0);
 async function deudaDe(campo, valor) {
   const [a, b] = await Promise.all([
-    getAggregateFromServer(query(collection(db, 'pedidos'), where(campo, '==', valor)), { cargo: sum('cobro') }),
-    getAggregateFromServer(query(collection(db, 'pagos'), where(campo, '==', valor), where('estado', '==', 'confirmado')), { pagado: sum('monto') })
+    getCountFromServer(query(collection(db, 'pedidos'), where(campo, '==', valor), where('cobro', '==', CUOTA))),
+    getDocs(query(collection(db, 'pagos'), where(campo, '==', valor), where('estado', '==', 'confirmado')))
   ]);
-  const cargo = a.data().cargo || 0, pagado = b.data().pagado || 0;
-  return { cargo, pagado, deuda: cargo - pagado, pedidos: Math.round(cargo / CUOTA) };
+  const pedidos = a.data().count || 0, cargo = pedidos * CUOTA, pagado = sumaMontos(b);
+  return { cargo, pagado, deuda: cargo - pagado, pedidos };
 }
 const pendDeuda = new Set(); let tDeuda = null;
 function pedirDeuda(ids) { ids.forEach(i => i && pendDeuda.add(i)); clearTimeout(tDeuda); tDeuda = setTimeout(correrDeudas, 800); }
 async function correrDeudas() {
   if (!navigator.onLine) return;
   const ids = [...pendDeuda]; pendDeuda.clear();
-  await Promise.all(ids.map(async id => { try { S.deudas[id] = await deudaDe('repId', id); } catch (e) { pendDeuda.add(id); } }));
+  let fallo = null;
+  await Promise.all(ids.map(async id => { try { S.deudas[id] = await deudaDe('repId', id); } catch (e) { fallo = e; pendDeuda.add(id); } }));
+  if (fallo) { console.error(fallo); if (!correrDeudas.avisado) { toast('No se pudo calcular adeudos: ' + errMsg(fallo)); correrDeudas.avisado = true; } clearTimeout(tDeuda); tDeuda = setTimeout(correrDeudas, 15000); }
   render();
 }
 addEventListener('online', () => { if (S.role === 'admin') pedirDeuda(S.reps.map(r => r.id)); if (S.role === 'rep') cargarMiDeuda(); });
@@ -393,13 +397,14 @@ async function cargarRepDet(id, silencioso) {
   try {
     const [asg, ...res] = await Promise.all([
       getDocs(query(collection(db, 'pedidos'), where('repId', '==', id), where('estado', '==', 'asignado'))),
-      ...dias.map(f => getAggregateFromServer(query(collection(db, 'pedidos'), where('repId', '==', id), where('fecha', '==', f)), { n: count(), c: sum('cobro') })),
-      ...dias.map(f => getAggregateFromServer(query(collection(db, 'pagos'), where('repId', '==', id), where('fecha', '==', f), where('estado', '==', 'confirmado')), { p: sum('monto') }))
+      ...dias.map(f => getCountFromServer(query(collection(db, 'pedidos'), where('repId', '==', id), where('fecha', '==', f)))),
+      ...dias.map(f => getCountFromServer(query(collection(db, 'pedidos'), where('repId', '==', id), where('fecha', '==', f), where('cobro', '==', CUOTA)))),
+      ...dias.map(f => getDocs(query(collection(db, 'pagos'), where('repId', '==', id), where('fecha', '==', f), where('estado', '==', 'confirmado'))))
     ]);
     if (S.repSel !== id) return;
     S.repDet = {
       id, asignados: asg.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.folio || 0) - (a.folio || 0)),
-      dias: dias.map((f, i) => ({ f, n: res[i].data().n, c: res[i].data().c || 0, p: res[7 + i].data().p || 0 }))
+      dias: dias.map((f, i) => ({ f, n: res[i].data().count, c: res[7 + i].data().count * CUOTA, p: sumaMontos(res[14 + i]) }))
     };
   } catch (e) { if (S.repSel === id) S.repDet = { id, error: errMsg(e), dias: [], asignados: [] }; }
   render();
