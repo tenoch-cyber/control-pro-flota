@@ -342,7 +342,8 @@ function bancoHtml() {
   return `<div class="banco"><div class="xs" style="color:var(--ac2);font-weight:600">Datos para transferir al call center</div>
     ${a.banco ? `<div style="margin-top:4px">${esc(a.banco)}</div>` : ''}${a.titular ? `<div class="sm">A nombre de: ${esc(a.titular)}</div>` : ''}
     <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><b style="flex:1">${esc(a.cuenta)}</b><button type="button" class="btn" style="min-height:36px;padding:0 12px" data-act="copiar" data-t="${esc(a.cuenta)}">Copiar</button></div>
-    ${a.nota ? `<div class="xs" style="margin-top:4px">${esc(a.nota)}</div>` : ''}</div>`;
+    ${a.nota ? `<div class="xs" style="margin-top:4px">${esc(a.nota)}</div>` : ''}
+    ${S.me?.numero ? `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #1E4A43"><span style="flex:1">Tu número: <b>${esc(S.me.numero)}</b></span><button type="button" class="btn" style="min-height:36px;padding:0 12px" data-act="copiar" data-t="${esc(S.me.numero)}">Copiar</button></div>` : ''}</div>`;
 }
 function formAjustes() {
   const a = S.ajustes || {};
