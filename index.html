@@ -91,6 +91,13 @@ body:not(:has(.nav)) .firma{bottom:calc(10px + env(safe-area-inset-bottom))}
 .dot{width:10px;height:10px;border-radius:5px;flex:none}
 .empty{padding:24px 20px;text-align:center;color:var(--dim);font-size:13px}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;gap:14px;padding:24px;text-align:center}
+.lugs{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px}
+.lug{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--bg);text-decoration:none;color:#C7CDD4;font-size:13px}
+.lug svg{flex:none;margin-top:2px}
+.lug .xs{display:block}
+.lug .ir{margin-left:auto;font-size:11px;color:var(--ac2);font-weight:600;white-space:nowrap;align-self:center}
+.banco{padding:12px 14px;border-radius:12px;background:var(--acbg);border:1px solid #1E4A43;font-size:13px}
+.banco b{font-size:15px;letter-spacing:.5px;word-break:break-all}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -112,7 +119,7 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, reload
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, getDocs,
-  addDoc, updateDoc, query, where, limit, onSnapshot, serverTimestamp, runTransaction, getCountFromServer
+  addDoc, updateDoc, setDoc, query, where, limit, onSnapshot, serverTimestamp, runTransaction, getCountFromServer
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 /* ================= Configuración ================= */
@@ -142,6 +149,9 @@ const hora = ts => { const d = ts?.toDate ? ts.toDate() : new Date(); return d.t
 const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
 const telWa = t => { let d = String(t || '').replace(/\D/g, ''); if (d.length === 10) d = '52' + d; return d; };
 const waLink = (tel, msg) => `https://wa.me/${telWa(tel)}?text=${encodeURIComponent(msg)}`;
+const mapLink = t => { const q = /veracruz|boca del r|ant[oó]n lizardo|alvarado|medell[ií]n/i.test(t) ? t : t + ', Veracruz, Ver.'; return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); };
+const telDe = s => { const d = String(s || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
+const telCliente = p => telDe(p.cliente) || telDe((String(p.mensaje || '').match(/(?:\+?52[\s-]?)?(?:\d[\s-]?){10}/) || [''])[0]);
 const lower = s => String(s || '').trim().toLowerCase();
 const num = v => { const n = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isNaN(n) ? 0 : n; };
 const diasDesde = ts => { if (!ts?.toDate) return null; return Math.floor((Date.now() - ts.toDate().getTime()) / 86400000); };
@@ -167,6 +177,9 @@ const I = {
   back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   out: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
   send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>',
+  pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  phone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
   moto: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-7H8M15 10h3l2 4"/></svg>',
   g: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.6a4.8 4.8 0 0 1-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.5z"/><path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.2 13.6a6 6 0 0 1 0-3.8V7.1H2.7a10 10 0 0 0 0 9.2z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.9.5 4 1.5l3-3A10 10 0 0 0 2.7 7.1l3.5 2.7C7 7.6 9.3 5.9 12 5.9z"/></svg>'
 };
@@ -176,7 +189,7 @@ const S = {
   user: null, role: null, me: null, view: 'panel', repSel: null, filtro: 'todos', editId: null,
   reps: [], pedidosHoy: [], pagosPend: [], deudas: {}, repDet: null,
   mis: { asignados: [], hoy: [], pagosPend: [], deuda: null },
-  reporte: null, nuevo: { tipo: 'Comida', repId: null }, unsub: []
+  ajustes: null, filtroPed: 'asignado', reporte: null, nuevo: { tipo: 'Comida', repId: null }, unsub: []
 };
 let app, auth, db;
 
@@ -319,6 +332,49 @@ function estadoRep(r) {
 const bloqueado = r => r.activo === false || (r.bloqueoAuto !== false && (S.deudas[r.id]?.deuda || 0) > (r.limite ?? LIMITE_DEF));
 const textoPago = r => { const d = diasDesde(r.ultimoPago); return d === null ? 'sin pagos' : d === 0 ? 'pagó hoy' : d === 1 ? 'pagó ayer' : `último pago hace ${d} días`; };
 
+/* ================= Datos para transferir ================= */
+function escucharAjustes() {
+  S.unsub.push(onSnapshot(doc(db, 'ajustes', 'pago'), d => { S.ajustes = d.exists() ? d.data() : null; render(); }, () => {}));
+}
+const textoBanco = a => a?.cuenta ? `${a.banco ? a.banco + '\n' : ''}${a.titular ? 'A nombre de: ' + a.titular + '\n' : ''}Cuenta/CLABE: ${a.cuenta}${a.nota ? '\n' + a.nota : ''}` : '';
+function bancoHtml() {
+  const a = S.ajustes; if (!a?.cuenta) return '';
+  return `<div class="banco"><div class="xs" style="color:var(--ac2);font-weight:600">Datos para transferir al call center</div>
+    ${a.banco ? `<div style="margin-top:4px">${esc(a.banco)}</div>` : ''}${a.titular ? `<div class="sm">A nombre de: ${esc(a.titular)}</div>` : ''}
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><b style="flex:1">${esc(a.cuenta)}</b><button type="button" class="btn" style="min-height:36px;padding:0 12px" data-act="copiar" data-t="${esc(a.cuenta)}">Copiar</button></div>
+    ${a.nota ? `<div class="xs" style="margin-top:4px">${esc(a.nota)}</div>` : ''}</div>`;
+}
+function formAjustes() {
+  const a = S.ajustes || {};
+  sheet(`<h3>Datos para transferencias</h3><div class="sm" style="margin-bottom:12px">Los repartidores los ven al avisar su pago, y van en los recordatorios de WhatsApp.</div>
+  <form class="form" style="padding:0" data-form="ajustes">
+    <div><label for="jb">Banco</label><input class="in" id="jb" name="banco" value="${esc(a.banco || '')}" placeholder="Ej. BBVA"></div>
+    <div><label for="jt">A nombre de</label><input class="in" id="jt" name="titular" value="${esc(a.titular || '')}" placeholder="Nombre del titular"></div>
+    <div><label for="jc">CLABE o número de tarjeta</label><input class="in" id="jc" name="cuenta" inputmode="numeric" value="${esc(a.cuenta || '')}" placeholder="18 dígitos o 16 de tarjeta"></div>
+    <div><label for="jn">Nota (opcional)</label><input class="in" id="jn" name="nota" value="${esc(a.nota || '')}" placeholder="Ej. pon tu número R-00 en el concepto"></div>
+    <button class="btn p w" type="submit">Guardar</button><button type="button" class="btn w" data-act="cerrar">Cancelar</button></form>`);
+}
+async function guardarAjustes(f) {
+  const datos = { banco: f.banco.value.trim(), titular: f.titular.value.trim(), cuenta: f.cuenta.value.trim(), nota: f.nota.value.trim(), actualizado: serverTimestamp() };
+  try { await setDoc(doc(db, 'ajustes', 'pago'), datos); cerrar(); toast('Datos guardados'); }
+  catch (e) { toast(e?.code === 'permission-denied' ? 'Falta actualizar las reglas de Firestore (ver instrucciones)' : errMsg(e)); }
+}
+
+/* ================= Historial por día ================= */
+async function historial(campo, valor, nDias) {
+  const dias = [...Array(nDias)].map((_, i) => addDays(hoy(), -i));
+  const res = await Promise.all([
+    ...dias.map(f => getCountFromServer(query(collection(db, 'pedidos'), where(campo, '==', valor), where('fecha', '==', f)))),
+    ...dias.map(f => getCountFromServer(query(collection(db, 'pedidos'), where(campo, '==', valor), where('fecha', '==', f), where('cobro', '==', CUOTA)))),
+    ...dias.map(f => getDocs(query(collection(db, 'pagos'), where(campo, '==', valor), where('fecha', '==', f), where('estado', '==', 'confirmado'))))
+  ]);
+  const k = dias.length;
+  return dias.map((f, i) => ({ f, n: res[i].data().count, c: res[k + i].data().count * CUOTA, p: sumaMontos(res[2 * k + i]) }));
+}
+function filasDias(dias) {
+  return dias.map(x => `<tr><td>${diaCorto(x.f)}</td><td class="n">${Math.round(x.c / CUOTA)}${x.n * CUOTA > x.c ? ` <span class="xs">(+${x.n - Math.round(x.c / CUOTA)} canc.)</span>` : ''}</td><td class="n">${money(x.c)}</td><td class="n ${x.p ? 'st-ok' : ''}">${money(x.p)}</td></tr>`).join('');
+}
+
 /* ================= Administrador ================= */
 function iniciarAdmin() {
   S.unsub.push(onSnapshot(collection(db, 'repartidores'), qs => {
@@ -336,6 +392,7 @@ function iniciarAdmin() {
     S.pagosPend = qs.docs.map(d => ({ id: d.id, ...d.data() }));
     render();
   }, e => toast(errMsg(e))));
+  escucharAjustes();
   render();
 }
 
@@ -356,7 +413,7 @@ function viewPanel() {
   const vivos = S.pedidosHoy.filter(p => p.estado !== 'cancelado');
   const activosHoy = new Set(S.pedidosHoy.map(p => p.repId)).size;
   const cuotaHoy = vivos.reduce((a, p) => a + (p.cobro || 0), 0);
-  let lista = act.map(r => ({ r, e: estadoRep(r), d: S.deudas[r.id]?.deuda || 0, n: S.pedidosHoy.filter(p => p.repId === r.id && p.estado !== 'cancelado').length }));
+  let lista = act.map(r => ({ r, e: estadoRep(r), d: S.deudas[r.id]?.deuda || 0, n: S.pedidosHoy.filter(p => p.repId === r.id && p.estado !== 'cancelado').length, cur: S.pedidosHoy.filter(p => p.repId === r.id && p.estado === 'asignado').length }));
   if (S.filtro === 'atr') lista = lista.filter(x => ['atr', 'lim'].includes(x.e.k));
   if (S.filtro === 'ok') lista = lista.filter(x => x.e.k === 'ok');
   lista.sort((a, b) => b.d - a.d);
@@ -374,14 +431,27 @@ function viewPanel() {
   </div>
   ${S.pagosPend.length ? `<div class="note" data-act="verPend" style="cursor:pointer">${S.pagosPend.length} aviso(s) de pago por confirmar · tocar para ver</div>` : ''}
   <div class="chips" style="padding-top:16px;padding-bottom:8px">${ch('todos', 'Todos')}${ch('atr', 'Atrasados')}${ch('ok', 'Al corriente')}</div>
-  <div class="list">${lista.length ? lista.map(({ r, e, d, n }) => `
+  <div class="list">${lista.length ? lista.map(({ r, e, d, n, cur }) => `
     <button class="item" data-act="rep" data-id="${r.id}">
       <div class="av bg-${e.k}">${esc(iniciales(r.nombre))}</div>
-      <div class="t"><b>${esc(r.nombre)} · ${esc(r.numero)}</b><span class="sm">${n} pedidos hoy · ${textoPago(r)}</span></div>
+      <div class="t"><b>${esc(r.nombre)} · ${esc(r.numero)}</b><span class="sm">${cur ? `<span class="st-pend" style="font-weight:600">${cur} en curso</span>` : '<span class="st-ok" style="font-weight:600">Libre</span>'} · ${n} hoy · ${textoPago(r)}</span></div>
       <div class="r"><div style="font-size:15px;font-weight:700">${S.deudas[r.id] ? money(d) : '…'}</div><div class="xs st-${e.k}" style="font-weight:600">${e.t}</div></div>
     </button>`).join('') : `<div class="empty">${S.reps.length ? 'Nadie en este filtro' : 'Aún no hay repartidores. Ve a Repartidores → Alta.'}</div>`}
   </div>
+  ${seccionPedidosHoy()}
   <div class="xs" style="text-align:center;padding:14px">Cuota ${money(CUOTA)} por pedido · cancelados no pagan</div>`;
+}
+function seccionPedidosHoy() {
+  const fp = S.filtroPed, cnt = k => S.pedidosHoy.filter(p => p.estado === k).length;
+  const peds = S.pedidosHoy.filter(p => p.estado === fp).sort((a, b) => (b.folio || 0) - (a.folio || 0));
+  const ch = (k, t) => `<button class="chip ${fp === k ? 'on' : ''}" data-act="filtroPed" data-k="${k}">${t} (${cnt(k)})</button>`;
+  const est = { asignado: ['st-pend', 'En curso'], entregado: ['st-ok', 'Entregado'], cancelado: ['st-lim', 'Cancelado'] };
+  return `<h2>Pedidos de hoy</h2>
+  <div class="chips" style="padding-bottom:8px">${ch('asignado', 'En curso')}${ch('entregado', 'Entregados')}${ch('cancelado', 'Cancelados')}</div>
+  <div class="list">${peds.length ? peds.map(p => `<button class="item" style="padding:10px 14px" data-act="rep" data-id="${p.repId}">
+    <div class="t"><b style="font-size:14px">#${esc(p.folio)} · ${esc(p.tipo)} → ${esc(p.destino || '')}</b>
+    <span class="sm">${esc(p.repNombre || '')} · ${hora(p.creado)}${p.estado === 'cancelado' && p.motivo ? ' · ' + esc(p.motivo) : ''}</span></div>
+    <div class="r xs ${est[p.estado]?.[0] || ''}" style="font-weight:600">${est[p.estado]?.[1] || esc(p.estado)}</div></button>`).join('') : '<div class="empty">Ninguno</div>'}</div>`;
 }
 
 function verPend() {
@@ -394,19 +464,13 @@ function verPend() {
 
 async function cargarRepDet(id, silencioso) {
   if (!silencioso) S.repDet = { id, dias: null, asignados: null };
-  const dias = [...Array(7)].map((_, i) => addDays(hoy(), -i));
   try {
-    const [asg, ...res] = await Promise.all([
+    const [asg, dias] = await Promise.all([
       getDocs(query(collection(db, 'pedidos'), where('repId', '==', id), where('estado', '==', 'asignado'))),
-      ...dias.map(f => getCountFromServer(query(collection(db, 'pedidos'), where('repId', '==', id), where('fecha', '==', f)))),
-      ...dias.map(f => getCountFromServer(query(collection(db, 'pedidos'), where('repId', '==', id), where('fecha', '==', f), where('cobro', '==', CUOTA)))),
-      ...dias.map(f => getDocs(query(collection(db, 'pagos'), where('repId', '==', id), where('fecha', '==', f), where('estado', '==', 'confirmado'))))
+      historial('repId', id, 7)
     ]);
     if (S.repSel !== id) return;
-    S.repDet = {
-      id, asignados: asg.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.folio || 0) - (a.folio || 0)),
-      dias: dias.map((f, i) => ({ f, n: res[i].data().count, c: res[7 + i].data().count * CUOTA, p: sumaMontos(res[14 + i]) }))
-    };
+    S.repDet = { id, asignados: asg.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.folio || 0) - (a.folio || 0)), dias };
   } catch (e) { if (S.repSel === id) S.repDet = { id, error: errMsg(e), dias: [], asignados: [] }; }
   render();
 }
@@ -416,7 +480,7 @@ function viewRep() {
   const d = S.deudas[r.id], e = estadoRep(r), det = S.repDet?.id === r.id ? S.repDet : null;
   const hoyRep = S.pedidosHoy.filter(p => p.repId === r.id && p.estado !== 'asignado').sort((a, b) => (b.folio || 0) - (a.folio || 0));
   const pend = S.pagosPend.filter(p => p.repId === r.id);
-  const recordatorio = `Hola ${r.nombre}, te recuerdo que tu saldo con el call center de Grupo Farav es de ${money(d?.deuda || 0)} (${money(CUOTA)} por pedido). ¿Cuándo puedes pasar a pagar? Gracias.`;
+  const recordatorio = `Hola ${r.nombre}, te recuerdo que tu saldo con el call center de Grupo Farav es de ${money(d?.deuda || 0)} (${money(CUOTA)} por pedido). ¿Cuándo puedes pasar a pagar? Gracias.${S.ajustes?.cuenta ? '\n\nPara transferir:\n' + textoBanco(S.ajustes) : ''}`;
   return `${topAdmin(r.nombre, `${r.numero} · ${r.vehiculo || 'sin vehículo'} · ${r.tel || ''}`, 'panel')}
   <div class="card" style="${['atr', 'lim'].includes(e.k) ? 'background:#1F1710;border-color:#4A3320' : ''}">
     <div style="display:flex;justify-content:space-between;align-items:center"><div class="sm">Debe al call center</div><span class="tag bg-${e.k}">${e.t}</span></div>
@@ -433,7 +497,7 @@ function viewRep() {
   <div class="list">${!det || det.asignados === null ? '<div class="empty">Cargando…</div>' : det.asignados.length ? det.asignados.map(p => tarjetaPedido(p, true)).join('') : '<div class="empty">Sin pedidos en curso</div>'}</div>
   <h2>Registro por día</h2>
   <div class="tbl"><table><thead><tr><th>Día</th><th class="n">Pedidos</th><th class="n">Cuota</th><th class="n">Pagado</th></tr></thead><tbody>
-  ${!det || !det.dias ? '<tr><td colspan="4">Cargando…</td></tr>' : det.error ? `<tr><td colspan="4">${esc(det.error)}</td></tr>` : det.dias.map(x => `<tr><td>${diaCorto(x.f)}</td><td class="n">${Math.round(x.c / CUOTA)}${x.n * CUOTA > x.c ? ` <span class="xs">(+${x.n - Math.round(x.c / CUOTA)} canc.)</span>` : ''}</td><td class="n">${money(x.c)}</td><td class="n ${x.p ? 'st-ok' : ''}">${money(x.p)}</td></tr>`).join('')}
+  ${!det || !det.dias ? '<tr><td colspan="4">Cargando…</td></tr>' : det.error ? `<tr><td colspan="4">${esc(det.error)}</td></tr>` : filasDias(det.dias)}
   </tbody></table></div>
   <h2>Terminados hoy</h2>
   <div class="list">${hoyRep.length ? hoyRep.map(p => filaPedido(p)).join('') : '<div class="empty">Nada todavía</div>'}</div>
@@ -441,11 +505,21 @@ function viewRep() {
   <button class="btn ${r.activo === false ? 'o' : 'r'}" data-act="toggleActivo" data-id="${r.id}">${r.activo === false ? 'Reactivar' : 'Desactivar'}</button></div>`;
 }
 
+function msgPedido(p) {
+  return `*Grupo Farav · Pedido #${p.folio}*\nTipo: ${p.tipo}\nRecoger: ${p.origen || '—'}\nEntregar: ${p.destino}\n${p.monto ? `Monto del pedido: ${money(p.monto)}\n` : ''}Cobrar viaje: ${money(p.cotizacion)}${p.cliente ? `\nCliente: ${p.cliente}` : ''}${p.mensaje ? `\n\nMensaje del cliente:\n${p.mensaje}` : ''}\n\nAl terminar marca Entregado o Cancelado en la app:\n${location.origin}`;
+}
 function tarjetaPedido(p, admin) {
+  const lugar = (t, et) => t ? `<a class="lug" href="${mapLink(t)}" target="_blank" rel="noopener">${I.pin}<span><span class="xs">${et}</span>${esc(t)}</span><span class="ir">Mapa ›</span></a>` : '';
+  const tc = telCliente(p);
+  const quien = admin ? 'te escribimos de Grupo Farav' : `soy ${String(S.me?.nombre || '').split(' ')[0]}, repartidor de Grupo Farav`;
+  const r = admin ? S.reps.find(x => x.id === p.repId) : null;
   return `<div class="ped cur"><div class="h"><b>#${esc(p.folio)} · ${esc(p.tipo)}</b><span class="sm">${p.fecha !== hoy() ? diaCorto(p.fecha) + ' ' : ''}${hora(p.creado)}</span></div>
-  <div style="font-size:13px;color:#C7CDD4;margin-top:4px">${esc(p.origen || '—')} → ${esc(p.destino || '—')}</div>
-  <div class="sm">Cobrar viaje ${money(p.cotizacion)}${p.monto ? ' + pedido ' + money(p.monto) : ''}${admin ? '' : ''}</div>
+  <div class="lugs">${lugar(p.origen, 'Recoger en')}${lugar(p.destino, 'Entregar en')}</div>
+  <div class="sm">Cobrar viaje ${money(p.cotizacion)}${p.monto ? ' + pedido ' + money(p.monto) : ''}</div>
+  ${p.cliente ? `<div class="sm">Cliente: ${esc(p.cliente)}</div>` : ''}
   ${p.mensaje ? `<div class="xs" style="margin-top:4px;white-space:pre-line">${esc(p.mensaje)}</div>` : ''}
+  ${tc ? `<div class="row" style="margin-top:10px"><a class="btn" href="tel:${tc}">${I.phone} Llamar cliente</a><a class="btn" href="${waLink(tc, `Hola, ${quien}. Es sobre tu pedido #${p.folio}.`)}" target="_blank" rel="noopener">WhatsApp cliente</a></div>` : ''}
+  ${r?.tel ? `<a class="btn w" style="margin-top:8px" href="${waLink(r.tel, msgPedido(p))}" target="_blank" rel="noopener">${I.send} Reenviar a ${esc(String(r.nombre).split(' ')[0])}</a>` : ''}
   <div class="row" style="margin-top:12px"><button class="btn p" data-act="entregar" data-id="${p.id}">Entregado</button><button class="btn r" data-act="cancelar" data-id="${p.id}">Cancelar</button></div></div>`;
 }
 function filaPedido(p) {
@@ -501,7 +575,7 @@ async function crearPedido(f) {
       creado: serverTimestamp(), actualizado: serverTimestamp(), creadoPor: lower(S.user.email)
     };
     await addDoc(collection(db, 'pedidos'), p);
-    const msg = `*Grupo Farav · Pedido #${folio}*\nTipo: ${p.tipo}\nRecoger: ${p.origen || '—'}\nEntregar: ${p.destino}\n${p.monto ? `Monto del pedido: ${money(p.monto)}\n` : ''}Cobrar viaje: ${money(p.cotizacion)}${p.cliente ? `\nCliente: ${p.cliente}` : ''}${p.mensaje ? `\n\nMensaje del cliente:\n${p.mensaje}` : ''}\n\nAl terminar marca Entregado o Cancelado en la app:\n${location.origin}`;
+    const msg = msgPedido(p);
     const link = waLink(r.tel, msg);
     f.reset(); S.nuevo.repId = null; forceRender();
     sheet(`<h3>Pedido #${folio} asignado</h3><div class="sm" style="margin-bottom:14px">A ${esc(r.nombre)} · se sumaron ${money(CUOTA)} a su cuenta.</div>
@@ -514,7 +588,8 @@ async function crearPedido(f) {
 /* ---- Repartidores / Alta ---- */
 function viewReps() {
   return `${topAdmin('Repartidores', `${S.reps.filter(r => r.activo !== false).length} activos de ${S.reps.length}`)}
-  <div style="padding:0 20px 12px"><button class="btn p w" data-act="alta">${I.plus} Alta de repartidor</button></div>
+  <div style="padding:0 20px 12px;display:flex;flex-direction:column;gap:8px"><button class="btn p w" data-act="alta">${I.plus} Alta de repartidor</button>
+  <button class="btn w" data-act="ajustes">${S.ajustes?.cuenta ? 'Datos para transferencias · ' + esc(S.ajustes.banco || 'configurados') : 'Agregar datos para transferencias'}</button></div>
   <div class="list">${S.reps.map(r => { const e = estadoRep(r); return `
     <button class="item" data-act="rep" data-id="${r.id}"><div class="av bg-${e.k}">${esc(iniciales(r.nombre))}</div>
     <div class="t"><b>${esc(r.nombre)} · ${esc(r.numero)}</b><span class="sm">${esc(r.email)}</span></div>
@@ -572,8 +647,8 @@ async function guardarRep(f) {
 }
 
 /* ---- Pagos ---- */
-function formPago(titulo, monto, metodos, act, extra) {
-  sheet(`<h3>${titulo}</h3><form class="form" style="padding:0" data-form="${act}" ${extra || ''}>
+function formPago(titulo, monto, metodos, act, extra, pre) {
+  sheet(`<h3>${titulo}</h3>${pre ? `<div style="margin-bottom:12px">${pre}</div>` : ''}<form class="form" style="padding:0" data-form="${act}" ${extra || ''}>
     <div><label for="pm">Monto</label><input class="in" id="pm" name="monto" inputmode="decimal" required value="${monto > 0 ? Math.round(monto) : ''}"></div>
     <div><label>Forma de pago</label><div class="grid${metodos.length}" style="display:grid;grid-template-columns:repeat(${metodos.length},minmax(0,1fr));gap:8px;margin-top:6px">
       ${metodos.map((m, i) => `<label><input class="rad" type="radio" name="metodo" value="${m}" ${i === 0 ? 'checked' : ''}><span>${m}</span></label>`).join('')}</div></div>
@@ -607,9 +682,21 @@ function viewReportes() {
   <div><label for="rh">Hasta</label><input class="in" id="rh" name="hasta" type="date" value="${R?.hasta || hoy()}"></div></div>
   <div class="row"><button type="button" class="btn" data-act="rango" data-d="0">Hoy</button><button type="button" class="btn" data-act="rango" data-d="6">7 días</button><button class="btn p" type="submit">Ver</button></div></form>
   ${R ? R.cargando ? '<div class="empty">Cargando…</div>' : `
-  <h2>${R.desde === R.hasta ? diaCorto(R.desde) : diaCorto(R.desde) + ' a ' + diaCorto(R.hasta)} · ${R.tot.n} pedidos · ${money(R.tot.c)}</h2>
-  <div class="tbl"><table><thead><tr><th>Repartidor</th><th class="n">Pedidos</th><th class="n">Canc.</th><th class="n">Cuota</th></tr></thead><tbody>
-  ${R.filas.map(x => `<tr><td>${esc(x.nombre)}</td><td class="n">${x.n}</td><td class="n">${x.k}</td><td class="n">${money(x.c)}</td></tr>`).join('') || '<tr><td colspan="4">Sin pedidos</td></tr>'}
+  <h2>${R.desde === R.hasta ? diaCorto(R.desde) : diaCorto(R.desde) + ' a ' + diaCorto(R.hasta)}</h2>
+  <div class="card">
+    <div class="sm">Ganancia del call center (cuotas)</div>
+    <div class="big">${money(R.tot.c)}</div>
+    <div class="sm">${R.tot.n} pedidos entregados o en curso · ${R.tot.k} cancelados</div>
+    <div class="grid3">
+      <div class="mini"><span class="xs">Cobrado</span><b class="st-ok">${money(R.tot.p)}</b></div>
+      <div class="mini"><span class="xs">Falta cobrar</span><b class="st-pend">${money(Math.max(0, R.tot.c - R.tot.p))}</b></div>
+      <div class="mini"><span class="xs">Viajes cotizados</span><b>${money(R.tot.v)}</b></div>
+    </div>
+    ${R.filas[0]?.n ? `<div class="sm" style="margin-top:10px">Más pedidos: <b style="color:var(--tx)">${esc(R.filas[0].nombre)}</b> (${R.filas[0].n})</div>` : ''}
+  </div>
+  <h2>Por repartidor</h2>
+  <div class="tbl"><table><thead><tr><th>Repartidor</th><th class="n">Ped.</th><th class="n">Canc.</th><th class="n">Cuota</th><th class="n">Pagó</th></tr></thead><tbody>
+  ${R.filas.map(x => `<tr><td>${esc(x.nombre)}</td><td class="n">${x.n}</td><td class="n">${x.k}</td><td class="n">${money(x.c)}</td><td class="n ${x.p ? 'st-ok' : ''}">${money(x.p)}</td></tr>`).join('') || '<tr><td colspan="5">Sin movimientos</td></tr>'}
   </tbody></table></div>
   <div style="padding:14px 20px"><button class="btn o w" data-act="csv">Descargar para Excel (CSV)</button></div>` : ''}`;
 }
@@ -618,12 +705,19 @@ async function generarReporte(desde, hasta) {
   if (addDays(desde, 31) < hasta) return toast('Máximo 31 días');
   S.reporte = { desde, hasta, cargando: true }; forceRender();
   try {
-    const qs = await getDocs(query(collection(db, 'pedidos'), where('fecha', '>=', desde), where('fecha', '<=', hasta)));
-    const m = {};
-    qs.docs.forEach(d => { const p = d.data(); const k = p.repId; m[k] ||= { nombre: `${p.repNombre} · ${p.repNumero}`, n: 0, k: 0, c: 0 };
-      if (p.estado === 'cancelado') m[k].k++; else m[k].n++; m[k].c += p.cobro || 0; });
+    const [qs, qp] = await Promise.all([
+      getDocs(query(collection(db, 'pedidos'), where('fecha', '>=', desde), where('fecha', '<=', hasta))),
+      getDocs(query(collection(db, 'pagos'), where('fecha', '>=', desde), where('fecha', '<=', hasta)))
+    ]);
+    const m = {}, fila = (id, nombre) => (m[id] ||= { nombre, n: 0, k: 0, c: 0, p: 0 });
+    let v = 0;
+    qs.docs.forEach(d => { const p = d.data(); const x = fila(p.repId, `${p.repNombre} · ${p.repNumero}`);
+      if (p.estado === 'cancelado') x.k++; else { x.n++; v += Number(p.cotizacion) || 0; } x.c += p.cobro || 0; });
+    qp.docs.forEach(d => { const p = d.data(); if (p.estado !== 'confirmado') return;
+      const r = S.reps.find(y => y.id === p.repId); fila(p.repId, `${p.repNombre} · ${r?.numero || ''}`).p += Number(p.monto) || 0; });
     const filas = Object.values(m).sort((a, b) => b.n - a.n);
-    S.reporte = { desde, hasta, filas, docs: qs.docs.map(d => d.data()), tot: { n: filas.reduce((a, x) => a + x.n, 0), c: filas.reduce((a, x) => a + x.c, 0) } };
+    const sum = k => filas.reduce((a, x) => a + x[k], 0);
+    S.reporte = { desde, hasta, filas, docs: qs.docs.map(d => d.data()), tot: { n: sum('n'), k: sum('k'), c: sum('c'), p: sum('p'), v } };
   } catch (e) { toast(errMsg(e)); S.reporte = null; }
   forceRender();
 }
@@ -640,7 +734,10 @@ function descargarCSV() {
 function iniciarRep() {
   const email = S.me.email;
   S.unsub.push(onSnapshot(doc(db, 'repartidores', S.me.id), d => { if (d.exists()) { S.me = { id: d.id, ...d.data() }; if (S.me.activo === false) { limpiar(); renderSinAcceso('Tu cuenta fue desactivada. Habla con el administrador.'); return; } render(); } }));
+  let primera = true;
   S.unsub.push(onSnapshot(query(collection(db, 'pedidos'), where('repEmail', '==', email), where('estado', '==', 'asignado')), qs => {
+    if (!primera) { const nuevos = qs.docChanges().filter(c => c.type === 'added'); if (nuevos.length) avisoNuevo(nuevos[0].doc.data(), nuevos.length); }
+    primera = false;
     S.mis.asignados = qs.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.folio || 0) - (a.folio || 0)); render();
   }, e => toast(errMsg(e))));
   S.unsub.push(onSnapshot(query(collection(db, 'pedidos'), where('repEmail', '==', email), where('fecha', '==', hoy())), qs => {
@@ -649,7 +746,51 @@ function iniciarRep() {
   S.unsub.push(onSnapshot(query(collection(db, 'pagos'), where('repEmail', '==', email), where('estado', '==', 'pendiente')), qs => {
     S.mis.pagosPend = qs.docs.map(d => ({ id: d.id, ...d.data() })); cargarMiDeuda(); render();
   }, e => toast(errMsg(e))));
+  escucharAjustes();
   render();
+}
+
+/* ---- Aviso de pedido nuevo (sonido, vibración, notificación) ---- */
+let actx = null;
+function desbloquearAudio() { try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+addEventListener('pointerdown', desbloquearAudio);
+function sonar() {
+  if (!actx) return;
+  const t = actx.currentTime;
+  [0, 0.22, 0.44, 0.9, 1.12, 1.34].forEach((d, i) => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = i % 3 === 2 ? 1320 : 880; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.5, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.18);
+    o.start(t + d); o.stop(t + d + 0.2);
+  });
+}
+async function avisoNuevo(p, n) {
+  const titulo = n > 1 ? `${n} pedidos nuevos` : `Nuevo pedido #${p.folio}`;
+  const cuerpo = `${p.tipo} · ${p.origen ? p.origen + ' → ' : ''}${p.destino || ''}`;
+  sonar(); try { navigator.vibrate?.([400, 150, 400, 150, 400]); } catch (e) {}
+  toast(`${titulo} · ${cuerpo}`);
+  if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+    try { const reg = await navigator.serviceWorker?.getRegistration(); reg ? reg.showNotification(titulo, { body: cuerpo, icon: 'icon-192.png', vibrate: [400, 150, 400], tag: 'pedido' }) : new Notification(titulo, { body: cuerpo, icon: 'icon-192.png' }); } catch (e) {}
+  }
+}
+async function activarAvisos() {
+  desbloquearAudio();
+  if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
+  localStorage.setItem('cpf_avisos', '1'); sonar(); toast('Avisos activados'); render();
+}
+const avisosActivos = () => localStorage.getItem('cpf_avisos') === '1' && (!('Notification' in window) || Notification.permission !== 'default');
+
+/* ---- Historial del repartidor ---- */
+async function verHistorial() {
+  sheet(`<h3>Mi historial · 7 días</h3><div class="empty">Cargando…</div>`);
+  try {
+    const dias = await historial('repEmail', S.me.email, 7);
+    const t = dias.reduce((a, x) => ({ c: a.c + x.c, p: a.p + x.p }), { c: 0, p: 0 });
+    sheet(`<h3>Mi historial · 7 días</h3>
+    <div class="grid3" style="margin:0 0 12px"><div class="mini"><span class="xs">Pedidos</span><b>${Math.round(t.c / CUOTA)}</b></div><div class="mini"><span class="xs">Cuota</span><b>${money(t.c)}</b></div><div class="mini"><span class="xs">Pagado</span><b class="st-ok">${money(t.p)}</b></div></div>
+    <div class="tbl" style="margin:0"><table><thead><tr><th>Día</th><th class="n">Pedidos</th><th class="n">Cuota</th><th class="n">Pagado</th></tr></thead><tbody>${filasDias(dias)}</tbody></table></div>
+    <button class="btn w" style="margin-top:14px" data-act="cerrar">Cerrar</button>`);
+  } catch (e) { sheet(`<h3>Mi historial</h3><div class="alert" style="margin:0">${esc(errMsg(e))}</div><button class="btn w" style="margin-top:14px" data-act="cerrar">Cerrar</button>`); }
 }
 let tMi = null;
 function cargarMiDeuda() { clearTimeout(tMi); tMi = setTimeout(async () => { if (!navigator.onLine || !S.me) return; try { S.mis.deuda = await deudaDe('repEmail', S.me.email); render(); } catch (e) {} }, 600); }
@@ -668,8 +809,9 @@ function viewMi() {
     <div class="big">${d ? money(d.deuda) : '…'}</div>
     <div class="sm">${money(CUOTA)} por pedido · cancelados no cuentan · límite ${money(lim)}</div>
     <div class="grid3"><div class="mini"><span class="xs">Asignados hoy</span><b>${asignHoy}</b></div><div class="mini"><span class="xs">Entregados</span><b>${entr}</b></div><div class="mini"><span class="xs">Cancelados</span><b class="st-lim">${canc}</b></div></div>
-    <button class="btn o w" style="margin-top:12px" data-act="avisarPago">Avisar que ya pagué</button>
+    <div class="row" style="margin-top:12px"><button class="btn o" data-act="avisarPago">Ya pagué</button><button class="btn" data-act="historial">Mi historial</button></div>
   </div>
+  ${avisosActivos() ? '' : `<div class="note" data-act="activarAvisos" style="cursor:pointer;display:flex;align-items:center;gap:10px">${I.bell}<span><b>Activa los avisos de pedidos</b><br><span style="opacity:.85">Toca aquí para que suene y vibre cuando te llegue un pedido.</span></span></div>`}
   ${pendiente ? `<div class="note">Pago de ${money(pendiente)} por confirmar del call center</div>` : ''}
   ${estado.k === 'lim' && r.bloqueoAuto !== false ? '<div class="alert">Pasaste tu límite de adeudo: no te llegarán pedidos nuevos hasta que abones.</div>' : ''}
   <h2>En curso</h2>
@@ -734,7 +876,11 @@ const ACTS = {
   verPend,
   pagoAdmin: d => { const r = S.reps.find(x => x.id === d.id); formPago(`Pago de ${esc(r.nombre)}`, S.deudas[r.id]?.deuda || 0, ['Efectivo', 'Transferencia'], 'pagoAdmin', `data-id="${r.id}"`); },
   confPago: d => confPago(d.id, true), rechPago: d => confPago(d.id, false),
-  avisarPago: () => formPago('Avisar pago al call center', S.mis.deuda?.deuda || 0, ['Transferencia', 'Efectivo'], 'aviso'),
+  avisarPago: () => formPago('Avisar pago al call center', S.mis.deuda?.deuda || 0, ['Transferencia', 'Efectivo'], 'aviso', '', bancoHtml()),
+  historial: verHistorial, activarAvisos,
+  ajustes: formAjustes,
+  filtroPed: d => { S.filtroPed = d.k; forceRender(); },
+  copiar: async d => { try { await navigator.clipboard.writeText(d.t); toast('Copiado'); } catch (e) { toast(d.t); } },
   entregar: d => entregar(d.id), cancelar: d => pedirCancelar(d.id),
   rango: d => { const h = hoy(); generarReporte(addDays(h, -Number(d.d)), h); },
   csv: descargarCSV
@@ -751,7 +897,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   const f = e.target; e.preventDefault();
-  ({ login: loginCorreo, nuevo: () => crearPedido(f), alta: () => guardarRep(f), pagoAdmin: () => guardarPagoAdmin(f), aviso: () => guardarAviso(f), cancelar: () => cancelar(f),
+  ({ login: loginCorreo, nuevo: () => crearPedido(f), alta: () => guardarRep(f), pagoAdmin: () => guardarPagoAdmin(f), aviso: () => guardarAviso(f), ajustes: () => guardarAjustes(f), cancelar: () => cancelar(f),
      reporte: () => generarReporte(f.desde.value, f.hasta.value) }[f.dataset.form] || (() => {}))();
 });
 </script>
