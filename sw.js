@@ -1,5 +1,5 @@
 // Control Pro Flota · service worker (funciona sin internet)
-const VER = 'flota-v2';
+const VER = 'flota-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
